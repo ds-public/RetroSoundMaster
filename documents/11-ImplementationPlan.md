@@ -16,7 +16,7 @@
 | `setup.bat`、`rsm.bat`、`rsm-gui.bat` | 導入と起動 |
 | `requirements.txt`、`requirements-ogg.txt` | 版を固定したライブラリの一覧（必須、任意） |
 | `packages/retro_synth/` | 合成エンジン。独立したパッケージとし、JSON Schema の正本を含む |
-| `src/retro_sound_master/` | 効果音の処理、編集ファイル、コマンド、GUI |
+| `retro_sound_master/` | 効果音の処理、編集ファイル、コマンド、GUI |
 | `tools/` | 導入の処理（`setup.bat` から呼び出す） |
 | `SoftwareInfo.json` | 名称、版、制作者、ライセンスなどの情報 |
 | `LICENSE.txt`、`LICENSE.ja.txt` | ツールのライセンス（MIT）。英語の原文と日本語の参考訳 |
@@ -33,7 +33,7 @@
 | `preset_tones/` | BGM 用のプリセット音色、索引、音色のひな型。規則は [開発方針](../AGENTS.md#プリセット音色) に示す |
 | `documents/` | 仕様書と説明書 |
 
-`src/retro_sound_master/` の中は、効果音の処理、ファイルの入出力、コマンド、GUI に分ける。依存の向きは [合成エンジンの設計方針](09-SynthEngine.md) に従い、自動試験でも確かめる。
+`retro_sound_master/` の中は、効果音の処理、ファイルの入出力、コマンド、GUI に分ける。依存の向きは [合成エンジンの設計方針](09-SynthEngine.md) に従い、自動試験でも確かめる。
 
 ## 進み具合
 

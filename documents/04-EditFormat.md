@@ -151,7 +151,7 @@
 | `level` | 強さ（振幅の比） | 1番目は1、その他は0 |
 | `decay` | 減衰時間（秒）。`null` は減衰なし | `null` |
 
-減衰する倍音は、発音の開始から `decay` 秒で無音になる。下がり方は音量エンベロープと同じく、0〜1の値を直線で下げ、その2乗を振幅とする。ひな型の倍音の値は [templates.py](../src/retro_sound_master/effect/templates.py) に置く。
+減衰する倍音は、発音の開始から `decay` 秒で無音になる。下がり方は音量エンベロープと同じく、0〜1の値を直線で下げ、その2乗を振幅とする。ひな型の倍音の値は [templates.py](../retro_sound_master/effect/templates.py) に置く。
 
 ### PCM 音源（`pcm`）
 
