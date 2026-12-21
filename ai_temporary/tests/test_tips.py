@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from retro_sound_master.gui import tips
 from retro_sound_master.gui.export_dialog import ExportDialog, ExportSettings
 from retro_sound_master.gui.help import AboutDialog, LicenseDialog
 from retro_sound_master.gui.main_window import MainWindow
@@ -196,3 +197,15 @@ def test_wide_area_waits(window):
     assert not Tips.shared().eventFilter(diagram, QEvent(QEvent.Type.ToolTip))
     window._tips_box.click()
     assert Tips.shared().eventFilter(diagram, QEvent(QEvent.Type.ToolTip))
+
+
+def test_hidden_while_other_application_is_used(window, monkeypatch):
+    """他のアプリの使用中に説明を出すと、主画面がダイアログの手前に回り込む。"""
+    target = button(window, "開く")
+    send(target, QEvent.Type.Enter)
+    assert shown(window)
+    QApplication.instance().applicationStateChanged.emit(Qt.ApplicationState.ApplicationInactive)
+    assert shown(window) is None
+    monkeypatch.setattr(tips, "_active", lambda: False)
+    send(target, QEvent.Type.Enter)
+    assert shown(window) is None
