@@ -4,7 +4,7 @@
 
 音は、ファミコン風の矩形波やノイズ、レトロ PC 風の FM など、[8 種類の音源](#音源)で合成します。[RetroMusicMaster](#bgm-用の音色を作る)（レトロ風のゲーム音楽を作るツール）で使う、BGM 用の音色も作れます。
 
-図と試聴のあるマニュアルは [Manual/index.html](Manual/index.html) にあります。画面の「ヘルプ」からも開けます。更新履歴は [ReleaseNote/index.html](ReleaseNote/index.html) です。
+図と試聴のある[マニュアル](https://ds-public.github.io/RetroSoundMaster/Manual/)と[更新履歴](https://ds-public.github.io/RetroSoundMaster/ReleaseNote/)は、ブラウザで読めます。導入した後は、画面の「ヘルプ」からも開けます。手元のファイルは `Manual/index.html` と `ReleaseNote/index.html` です。
 
 ## 導入
 
@@ -52,7 +52,7 @@ Python を更新した場合と、フォルダを別の場所へ移した場合�
 | 直す前の音と聴き比べる | C キー |
 | 元に戻す、やり直す | Ctrl＋Z、Ctrl＋Y |
 
-詳しい操作は [画面で音を直す](Manual/gui.html) に示します。
+詳しい操作は [画面で音を直す](https://ds-public.github.io/RetroSoundMaster/Manual/gui.html) に示します。
 
 ## 音源
 
@@ -91,7 +91,7 @@ RetroMusicMaster で使う音色は、画面の「ファイル」の「音色を
 
 ## 困ったとき
 
-導入に失敗する、音が出ない、Ogg を選べないなどの対処は、[困ったとき](Manual/trouble.html) に示します。
+導入に失敗する、音が出ない、Ogg を選べないなどの対処は、[困ったとき](https://ds-public.github.io/RetroSoundMaster/Manual/trouble.html) に示します。
 
 ## 開発する人へ
 
