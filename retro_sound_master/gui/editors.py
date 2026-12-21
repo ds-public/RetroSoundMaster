@@ -113,7 +113,8 @@ class ValueEditor(QLineEdit):
             self.clearFocus()
 
     def _mark(self, message: str) -> None:
-        self.setToolTip(message)
+        # 項目の説明を消さないよう、誤りは別に持つ
+        self.setProperty("problem", message)
         self.setStyleSheet("border: 1px solid #d13438;" if message else "")
 
     def focusOutEvent(self, event: QFocusEvent) -> None:

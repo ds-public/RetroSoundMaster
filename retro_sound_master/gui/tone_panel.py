@@ -59,6 +59,7 @@ from retro_sound_master.gui.panels import (
     row,
 )
 from retro_sound_master.gui.state import State
+from retro_sound_master.gui.tips import GRID, TONE
 from retro_sound_master.issues import IssueError
 
 _TEMPLATE_NAMES = {
@@ -73,6 +74,8 @@ _WAVE_COUNTS = (16, 32, 64, 128)
 
 
 class TonePanel(Panel):
+    tips = TONE
+
     def __init__(self, state: State) -> None:
         super().__init__(state, "音色の設定", 440)
         self.rebuild_now()
@@ -574,6 +577,7 @@ class _Grid(QTableWidget):
         super().__init__()
         self._state = state
         self._loading = False
+        self.setToolTip(GRID)
         self.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.setEditTriggers(
             QAbstractItemView.EditTrigger.DoubleClicked

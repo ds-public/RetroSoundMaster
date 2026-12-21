@@ -19,6 +19,7 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import (
     QApplication,
+    QCheckBox,
     QComboBox,
     QFileDialog,
     QInputDialog,
@@ -70,6 +71,7 @@ from retro_sound_master.gui.renderer import Renderer
 from retro_sound_master.gui.state import State
 from retro_sound_master.gui.theme import apply_theme, is_dark, unsaved_style
 from retro_sound_master.gui.timeline import MAXIMUM_RANGE, RANGE_STEP, Timeline
+from retro_sound_master.gui.tips import SAMPLE_RATE, SWITCH, TOP, Tips, describe, describe_menus
 from retro_sound_master.gui.tone_panel import TonePanel
 from retro_sound_master.gui.work_lock import WorkLock
 from retro_sound_master.issues import IssueError
@@ -100,6 +102,7 @@ class MainWindow(QMainWindow):
         # 出力と試聴の設定。編集ファイルには含めない
         self._preferences = preferences or QSettings("RetroSoundMaster", "RetroSoundMaster")
         apply_theme(self._preferences.value("theme", "", str))
+        Tips.set_enabled(self._preferences.value("show_tips", True, bool))
         self._disk: DiskFile | None = None
         self._asking = False
         self._exporting = False
@@ -122,6 +125,8 @@ class MainWindow(QMainWindow):
         self._create_actions()
         self._create_layout()
         self._create_status()
+        describe(self, TOP, ((self._rate, SAMPLE_RATE), (self._tips_box, SWITCH)))
+        describe_menus(self.menuBar())
         self.setAcceptDrops(True)
         self._place_window()
         self.state.settings_changed.connect(self._render)
@@ -228,23 +233,23 @@ class MainWindow(QMainWindow):
 
         menus, keys = self.menuBar(), QKeySequence.StandardKey
         menu = menus.addMenu("ファイル")
-        self._new_action = add(menu, "新規", self.new, keys.New, "新しい効果音を作る")
-        opening = add(menu, "開く…", self.choose_file, keys.Open, "編集ファイルを開く")
+        self._new_action = add(menu, "新規", self.new, keys.New, "新しい効果音を作ります")
+        opening = add(menu, "開く…", self.choose_file, keys.Open, "編集ファイルを開きます")
         self._recent = menu.addMenu("最近使った効果音")
         self._recent.aboutToShow.connect(self._fill_recent)
         menu.addSeparator()
-        saving = add(menu, "保存", self.save, keys.Save, "編集ファイルを保存する")
-        add(menu, "別名で保存…", self.save_as, "Ctrl+Shift+S", "別の編集ファイルとして保存する")
+        saving = add(menu, "保存", self.save, keys.Save, "編集ファイルを保存します")
+        add(menu, "別名で保存…", self.save_as, "Ctrl+Shift+S", "別の編集ファイルとして保存します")
         menu.addSeparator()
         self._tone_action = add(
             menu,
             "音色を書き出し…",
             self.export_tone,
             "Ctrl+F",
-            "音色の設定に表示中の音色を、RetroMusicMaster 用の JSON に書き出す",
+            "音色の設定に表示中の音色を、RetroMusicMaster 用の JSON に書き出します",
         )
         self._export_action = add(
-            menu, "音声を書き出し…", self.export, "Ctrl+E", "ゲーム用の音声を書き出す"
+            menu, "音声を書き出し…", self.export, "Ctrl+E", "ゲーム用の音声を書き出します"
         )
         menu.addSeparator()
         add(menu, "全体の長さ…", self._edit_duration)
@@ -260,22 +265,22 @@ class MainWindow(QMainWindow):
         self._redo_action.setIconText("↷ やり直し")
         menu.addSeparator()
         adding = add(
-            menu, "区間を追加", self.add_segment, "Insert", "選んだ区間のチャンネルの最後に加える"
+            menu, "区間を追加", self.add_segment, "Insert", "選んだ区間のチャンネルの最後に、発音区間を加えます"
         )
         self._copy_action = add(
-            menu, "区間を複製", self._duplicate, "Ctrl+D", "選んだ区間を後ろに複製する"
+            menu, "区間を複製", self._duplicate, "Ctrl+D", "選んだ区間を後ろに複製します"
         )
         self._remove_action = add(
-            menu, "区間を削除", self._remove, "Delete", "選んだ区間を削除する"
+            menu, "区間を削除", self._remove, "Delete", "選んだ区間を削除します"
         )
         menu.addSeparator()
         self._all_action = add(
-            menu, "すべて選択", self.state.select_all, "Ctrl+A", "すべての区間を選ぶ"
+            menu, "すべて選択", self.state.select_all, "Ctrl+A", "すべての区間を選びます"
         )
         self._previous_action = add(menu, "前の区間を選択", lambda: self.state.select_next(-1), "Left")
         self._next_action = add(menu, "次の区間を選択", lambda: self.state.select_next(1), "Right")
         menu.addSeparator()
-        channel = add(menu, "チャンネルを追加", self._add_channel, None, "空のチャンネルを加える")
+        channel = add(menu, "チャンネルを追加", self._add_channel, None, "空のチャンネルを加えます")
 
         menu = menus.addMenu("再生")
         self._play_action = add(menu, "▶ 再生", self.toggle, "Space")
@@ -284,11 +289,11 @@ class MainWindow(QMainWindow):
             "全区間を再生",
             self.play_all,
             "Shift+Space",
-            "区間の選択を変えずに、全体を最初から再生する",
+            "区間の選択を変えずに、全体を最初から再生します",
         )
         self._play_all_action.setIcon(play_all_icon())
         self._repeat_action = toggle(
-            menu, "ループ", self._set_repeat, "L", "止めるまで繰り返して再生する"
+            menu, "ループ", self._set_repeat, "L", "止めるまで繰り返して再生します"
         )
         self._repeat_action.setChecked(self._preferences.value("repeat", False, bool))
         self._compare_action = toggle(
@@ -296,7 +301,7 @@ class MainWindow(QMainWindow):
             "編集前の音",
             lambda _: self._switch_sound(),
             "C",
-            "開いた時点、または AI の更新を読み込んだ時点の音に切り替える",
+            "開いた時点、または AI の更新を読み込んだ時点の音に切り替えて、今の音と比べます",
         )
         menu.addSeparator()
         self._auto = toggle(
@@ -304,7 +309,7 @@ class MainWindow(QMainWindow):
             "変更後に自動で再生",
             lambda on: self._preferences.setValue("auto_play", on),
             None,
-            "音を変えるたびに再生する",
+            "音を変えるたびに再生します",
         )
         self._auto.setChecked(self._preferences.value("auto_play", False, bool))
 
@@ -317,13 +322,18 @@ class MainWindow(QMainWindow):
         menu.addSeparator()
         themes = QActionGroup(self)
         self._light_action = toggle(
-            menu, "ライトモード", lambda _: self._set_theme("light"), None, "明るい配色にする"
+            menu, "ライトモード", lambda _: self._set_theme("light"), None, "明るい配色にします"
         )
         self._dark_action = toggle(
-            menu, "ダークモード", lambda _: self._set_theme("dark"), None, "暗い配色にする"
+            menu, "ダークモード", lambda _: self._set_theme("dark"), None, "暗い配色にします"
         )
         themes.addAction(self._light_action)
         themes.addAction(self._dark_action)
+
+        menu.addSeparator()
+        self._tips_action = toggle(
+            menu, "TIPS を表示", self._set_tips, None, "マウスを重ねた部品の説明を表示します"
+        )
 
         menu = menus.addMenu("ヘルプ")
         add(menu, "このソフトウェアについて", self.show_about)
@@ -332,6 +342,20 @@ class MainWindow(QMainWindow):
         add(menu, "リリースノート", self.show_release_note)
 
         # 入力や移動の取りやめに使う Esc を妨げないよう、再生中だけ受け取る
+        for action, reason in (
+            (self._new_action, "すでに空の効果音です"),
+            (self._undo_action, "取り消せる操作がありません"),
+            (self._redo_action, "やり直せる操作がありません"),
+            (self._copy_action, "区間を選ぶと使えます"),
+            (self._remove_action, "区間を選ぶと使えます"),
+            (self._all_action, "発音区間がありません"),
+            (self._play_action, "発音区間がありません"),
+            (self._play_all_action, "発音区間がありません"),
+            (self._export_action, "発音区間がありません"),
+            (self._compare_action, "音を変えていないか、比べる音がありません"),
+        ):
+            action.setProperty("off_reason", reason)
+
         self._stop_action = QAction(self)
         self._stop_action.setShortcut(QKeySequence("Esc"))
         self._stop_action.triggered.connect(lambda _=False: self.stop())
@@ -366,6 +390,13 @@ class MainWindow(QMainWindow):
         self._preferences.setValue("theme", name)
         apply_theme(name)
         self._show_theme()
+
+    def _set_tips(self, on: bool) -> None:
+        """メニューとチェックボックスのどちらから切り替えても、両方を揃える。"""
+        Tips.set_enabled(on)
+        self._tips_action.setChecked(on)
+        self._tips_box.setChecked(on)
+        self._preferences.setValue("show_tips", on)
 
     def _show_theme(self) -> None:
         """今の配色を、メニューの印と文字の色に反映する。"""
@@ -468,6 +499,13 @@ class MainWindow(QMainWindow):
         for label in (self._peak_label, self._clipping_label, self._duration_label):
             label.setContentsMargins(8, 0, 8, 0)
             bar.addPermanentWidget(label)
+        self._tips_box = QCheckBox("TIPS")
+        # 押した後も、Space などを画面全体の操作に使う
+        self._tips_box.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self._tips_box.clicked.connect(self._set_tips)
+        bar.addPermanentWidget(self._tips_box)
+        for switch in (self._tips_action, self._tips_box):
+            switch.setChecked(Tips.enabled)
 
     # ファイル
 
@@ -1133,7 +1171,7 @@ class MainWindow(QMainWindow):
         self._play_all_action.setEnabled(self._has_sound())
         self._play_action.setText("■ 停止" if active else "▶ 再生")
         target = "選んだ区間" if self._targets else "全体"
-        self._set_keys(self._play_action, "Space", "再生を止める" if active else f"{target}を再生する")
+        self._set_keys(self._play_action, "Space", "再生を止めます" if active else f"{target}を再生します")
         self._stop_action.setEnabled(active)
         # 新しく作った効果音や、何も変えていない効果音には、比べる音がない
         original = state.original
@@ -1151,7 +1189,10 @@ class MainWindow(QMainWindow):
             (self._redo_action, "Ctrl+Y", state.history.redo_label),
         ):
             action.setEnabled(label is not None)
-            self._set_keys(action, keys, f"{action.text()}: {label}" if label else action.text())
+            done = f"（{label}）" if label else ""
+            undoing = action is self._undo_action
+            tip = f"直前の操作{done}を取り消します" if undoing else f"取り消した操作{done}をもう一度行います"
+            self._set_keys(action, keys, tip)
 
     def resizeEvent(self, event: QResizeEvent) -> None:
         super().resizeEvent(event)

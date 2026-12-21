@@ -51,6 +51,7 @@ from retro_sound_master.gui.painting import (
     tone_color,
 )
 from retro_sound_master.gui.state import State
+from retro_sound_master.gui.tips import CHANNEL_MENU, CHANNEL_VOLUME, MUTE, SOLO, describe
 
 _RULER = 24
 _ROW = 46
@@ -411,12 +412,12 @@ class _ChannelHeader(QWidget):
         layout.addLayout(names, 1)
         self._buttons = []
         for label, tip, change, names_in_use in (
-            ("消音", "このチャンネルの音を消す", state.set_muted, lambda: state.muted),
-            ("単独", "このチャンネルだけを鳴らす", state.set_solo, lambda: state.solo),
+            ("消音", MUTE, state.set_muted, lambda: state.muted),
+            ("単独", SOLO, state.set_solo, lambda: state.solo),
         ):
             button = QToolButton()
             button.setText(label)
-            button.setToolTip(f"{tip}（試聴だけに効き、ファイルには影響しません）")
+            button.setToolTip(tip)
             button.setAccessibleName(f"{channel} {label}")
             button.setCheckable(True)
             button.clicked.connect(lambda checked, change=change: change(channel, checked))
@@ -435,6 +436,7 @@ class _ChannelHeader(QWidget):
         more.setStyleSheet("QToolButton::menu-indicator { image: none; }")
         more.setMenu(menu)
         layout.addWidget(more)
+        describe(self, special=((self._volume, CHANNEL_VOLUME), (more, CHANNEL_MENU)))
         self.refresh()
 
     def refresh(self) -> None:

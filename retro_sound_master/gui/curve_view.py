@@ -44,6 +44,7 @@ from retro_sound_master.gui.painting import (
     tick_interval,
 )
 from retro_sound_master.gui.state import State
+from retro_sound_master.gui.tips import CURVE, CURVE_SWITCH, CURVE_TABS, describe
 
 _LEFT, _RIGHT, _TOP, _BOTTOM = 64, 16, 14, 26
 _HIT = 9
@@ -416,6 +417,7 @@ class CurveView(QWidget):
         state.settings_changed.connect(self._refresh)
         state.selection_changed.connect(self._refresh)
         self._refresh()
+        describe(self, CURVE, ((self._tabs, CURVE_TABS), (self._switch, CURVE_SWITCH)))
 
     def sizeHint(self) -> QSize:
         return QSize(640, 290)

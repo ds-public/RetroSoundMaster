@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
 
 from retro_sound_master.effect.synthesis import SAMPLE_RATES
 from retro_sound_master.files.audio_file import MAXIMUM_QUALITY
+from retro_sound_master.gui.tips import EXPORT, QUALITY, SAMPLE_RATE, describe
 from retro_sound_master.issues import LibraryError
 
 
@@ -61,7 +62,6 @@ class ExportDialog(QDialog):
         for rate in SAMPLE_RATES:
             self.rate.addItem(f"{rate} Hz", rate)
         self.rate.setCurrentIndex(self.rate.findData(settings.sample_rate))
-        self.rate.setToolTip("試聴にも同じ値を使います")
         form.addRow("サンプルレート", self.rate)
 
         self.quality = QSpinBox()
@@ -82,6 +82,7 @@ class ExportDialog(QDialog):
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
+        describe(self, EXPORT, ((self.rate, SAMPLE_RATE), (self.quality, QUALITY)))
 
     @property
     def settings(self) -> ExportSettings:

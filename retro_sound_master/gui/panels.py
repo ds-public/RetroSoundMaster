@@ -33,6 +33,7 @@ from retro_sound_master.gui.editors import (
     plain,
 )
 from retro_sound_master.gui.state import State
+from retro_sound_master.gui.tips import SEGMENT, Entry, describe
 
 
 def create_form() -> QFormLayout:
@@ -61,6 +62,9 @@ class Panel(QScrollArea):
     表示する項目が変わったときだけ部品を作り直し、値だけの変化では表示を更新する。
     入力の途中やスクロールの位置が、変更のたびに失われることを防ぐ。
     """
+
+    # 部品の名前と説明
+    tips: dict[str, Entry] = {}
 
     def __init__(self, state: State, title: str, height: int) -> None:
         super().__init__()
@@ -128,6 +132,7 @@ class Panel(QScrollArea):
         self.setWidget(content)
         for refresh in self._refreshers:
             refresh()
+        describe(content, self.tips)
         QTimer.singleShot(0, lambda: self.verticalScrollBar().setValue(position))
 
     # 部品
@@ -200,15 +205,16 @@ class Panel(QScrollArea):
             self.state.set_value(path, memo, "メモ")
 
 
-def button_of(label: str, function: Callable[[], Any], tip: str = "") -> QPushButton:
+def button_of(label: str, function: Callable[[], Any]) -> QPushButton:
     button = QPushButton(label)
     button.setAutoDefault(False)
-    button.setToolTip(tip)
     button.clicked.connect(lambda: function())
     return button
 
 
 class SegmentPanel(Panel):
+    tips = SEGMENT
+
     def __init__(self, state: State) -> None:
         super().__init__(state, "区間の設定", 290)
         self.rebuild_now()
@@ -235,7 +241,6 @@ class SegmentPanel(Panel):
             "長さ", LENGTH, lambda: self._read("length"), self._set_length, " ms", 1000
         )
         stretch = self.check("曲線も伸縮", lambda: self.state.stretch, self._set_stretch)
-        stretch.setToolTip("長さを変えるときに、変化曲線も同じ割合で伸び縮みさせる")
         form.addRow("開始", row(start, "ms"))
         form.addRow("長さ", row(length, "ms", stretch))
         source = self.state.tone(self._read("tone"))["source"]
@@ -243,11 +248,7 @@ class SegmentPanel(Panel):
             label = {"pitch": "音程", "volume": "音量"}.get(name) or text.OVERRIDE_NAMES[name]
             form.addRow(label, self._value_row(name, label, source))
         tones = self.selector("使う音色", self._tone_options, lambda: self._read("tone"), self._set_tone)
-        separate = button_of(
-            "別の音色にする",
-            self._separate_tone,
-            "選んだ区間だけの音色を複製して作り、ほかの区間に影響せずに直せるようにする",
-        )
+        separate = button_of("別の音色にする", self._separate_tone)
         form.addRow("使う音色", row(tones, separate))
         self.memo(
             form,
