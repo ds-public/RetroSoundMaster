@@ -1,0 +1,90 @@
+{
+	"format": "retro_sound_master",
+	"version": 1,
+	"memo": "着地音。FM の低い胴鳴りと、短い低域ノイズ",
+	"tones": {
+		"body": {
+			"source": "opn",
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.4,
+					"envelope": {
+						"decay": 0.06,
+						"sustain": 0
+					}
+				},
+				{},
+				{
+					"ratio": 0.5,
+					"level": 0.2,
+					"envelope": {
+						"decay": 0.05,
+						"sustain": 0
+					}
+				},
+				{
+					"level": 0.6
+				}
+			]
+		},
+		"dust": {
+			"source": "psg",
+			"square_volume": 0,
+			"noise_volume": 1
+		}
+	},
+	"channels": [
+		{
+			"id": "c1",
+			"segments": [
+				{
+					"id": "s1",
+					"start": 0,
+					"length": 0.2,
+					"tone": "body",
+					"pitch": {
+						"points": [
+							[ 0, 260 ],
+							[ 0.05, 120 ],
+							[ 0.2, 70 ]
+						]
+					},
+					"volume": {
+						"points": [
+							[ 0, 1 ],
+							[ 0.06, 0.8 ],
+							[ 0.2, 0 ]
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "c2",
+			"volume": 0.6,
+			"segments": [
+				{
+					"id": "s2",
+					"start": 0,
+					"length": 0.08,
+					"tone": "dust",
+					"pitch": 100,
+					"noise_rate": {
+						"points": [
+							[ 0, 1500 ],
+							[ 0.08, 200 ]
+						]
+					},
+					"volume": {
+						"points": [
+							[ 0, 1 ],
+							[ 0.08, 0 ]
+						]
+					}
+				}
+			]
+		}
+	]
+}

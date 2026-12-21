@@ -1,0 +1,44 @@
+{
+	"format": "retro_sound_master",
+	"version": 1,
+	"memo": "2オペレーターの変調とフィードバック",
+	"tones": {
+		"a": {
+			"source": "opl2",
+			"feedback": 0.3,
+			"operators": [
+				{
+					"level": 0.4,
+					"envelope": {
+						"attack": 0.02,
+						"decay": 0.1,
+						"sustain": 0.6,
+						"release": 0.05
+					}
+				},
+				{
+					"envelope": {
+						"attack": 0.01,
+						"decay": 0.1,
+						"sustain": 0.8,
+						"release": 0.05
+					}
+				}
+			]
+		}
+	},
+	"channels": [
+		{
+			"id": "c1",
+			"segments": [
+				{
+					"id": "s1",
+					"start": 0,
+					"length": 0.25,
+					"pitch": "A4",
+					"tone": "a"
+				}
+			]
+		}
+	]
+}

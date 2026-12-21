@@ -1,0 +1,46 @@
+{
+	"format": "retro_sound_master",
+	"version": 1,
+	"memo": "ひな型の倍音",
+	"tones": {
+		"a": {
+			"source": "additive",
+			"harmonics": [
+				{
+					"level": 1
+				},
+				{
+					"level": 0.8
+				},
+				{
+					"level": 0.6
+				},
+				{
+					"level": 0.5
+				},
+				{},
+				{
+					"level": 0.3
+				},
+				{},
+				{
+					"level": 0.25
+				}
+			]
+		}
+	},
+	"channels": [
+		{
+			"id": "c1",
+			"segments": [
+				{
+					"id": "s1",
+					"start": 0,
+					"length": 0.25,
+					"pitch": "A4",
+					"tone": "a"
+				}
+			]
+		}
+	]
+}

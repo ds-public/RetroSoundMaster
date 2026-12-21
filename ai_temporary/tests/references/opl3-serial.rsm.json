@@ -1,0 +1,39 @@
+{
+	"format": "retro_sound_master",
+	"version": 1,
+	"memo": "4オペレーターの直列の接続",
+	"tones": {
+		"a": {
+			"source": "opl3",
+			"algorithm": 0,
+			"feedback": 0.2,
+			"operators": [
+				{
+					"level": 0.3
+				},
+				{
+					"level": 0.3,
+					"ratio": 2
+				},
+				{
+					"level": 0.3
+				},
+				{}
+			]
+		}
+	},
+	"channels": [
+		{
+			"id": "c1",
+			"segments": [
+				{
+					"id": "s1",
+					"start": 0,
+					"length": 0.25,
+					"pitch": "A4",
+					"tone": "a"
+				}
+			]
+		}
+	]
+}

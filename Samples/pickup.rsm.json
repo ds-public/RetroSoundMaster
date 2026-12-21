@@ -1,0 +1,38 @@
+{
+	"format": "retro_sound_master",
+	"version": 1,
+	"memo": "アイテム取得音。2段階で音程が上がり、末尾が消えていく",
+	"tones": {
+		"lead": {
+			"source": "psg",
+			"duty": 25
+		}
+	},
+	"channels": [
+		{
+			"id": "c1",
+			"segments": [
+				{
+					"id": "s1",
+					"start": 0,
+					"length": 0.08,
+					"tone": "lead",
+					"pitch": "B5"
+				},
+				{
+					"id": "s2",
+					"start": 0.08,
+					"length": 0.4,
+					"tone": "lead",
+					"pitch": "E6",
+					"volume": {
+						"points": [
+							[ 0, 1 ],
+							[ 0.4, 0 ]
+						]
+					}
+				}
+			]
+		}
+	]
+}

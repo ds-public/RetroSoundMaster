@@ -1,0 +1,232 @@
+{
+	"format": "retro_sound_master",
+	"version": 1,
+	"memo": "宝箱を開けた音。矩形波の駆け上がりに鐘の和音ときらめきを重ねた例",
+	"volume": 0.85,
+	"tones": {
+		"lead": {
+			"source": "psg",
+			"duty": 25,
+			"envelope": {
+				"decay": 0.06,
+				"sustain": 0.6,
+				"release": 0.03
+			}
+		},
+		"hold": {
+			"source": "psg",
+			"duty": 25,
+			"vibrato": {
+				"rate": 6,
+				"depth": 0.25,
+				"delay": 0.15
+			},
+			"envelope": {
+				"release": 0.05
+			}
+		},
+		"bell": {
+			"source": "opn",
+			"algorithm": 4,
+			"operators": [
+				{
+					"ratio": 7,
+					"level": 0.35,
+					"envelope": {
+						"decay": 0.15,
+						"sustain": 0
+					}
+				},
+				{
+					"ratio": 1,
+					"envelope": {
+						"decay": 0.8,
+						"sustain": 0,
+						"release": 0.3
+					}
+				},
+				{
+					"ratio": 3.5,
+					"level": 0.4,
+					"envelope": {
+						"decay": 0.3,
+						"sustain": 0
+					}
+				},
+				{
+					"ratio": 2,
+					"level": 0.6,
+					"envelope": {
+						"decay": 0.5,
+						"sustain": 0,
+						"release": 0.3
+					}
+				}
+			]
+		}
+	},
+	"channels": [
+		{
+			"id": "melody",
+			"volume": 0.7,
+			"segments": [
+				{
+					"id": "s1",
+					"start": 0,
+					"length": 0.06,
+					"tone": "lead",
+					"pitch": "G4"
+				},
+				{
+					"id": "s2",
+					"start": 0.07,
+					"length": 0.06,
+					"tone": "lead",
+					"pitch": "C5"
+				},
+				{
+					"id": "s3",
+					"start": 0.14,
+					"length": 0.06,
+					"tone": "lead",
+					"pitch": "E5"
+				},
+				{
+					"id": "s4",
+					"start": 0.21,
+					"length": 0.06,
+					"tone": "lead",
+					"pitch": "G5"
+				},
+				{
+					"id": "s5",
+					"start": 0.28,
+					"length": 0.06,
+					"tone": "lead",
+					"pitch": "C6"
+				},
+				{
+					"id": "s6",
+					"start": 0.35,
+					"length": 0.06,
+					"tone": "lead",
+					"pitch": "E6"
+				},
+				{
+					"id": "s7",
+					"start": 0.42,
+					"length": 0.55,
+					"tone": "hold",
+					"pitch": "G6",
+					"volume": {
+						"points": [
+							[ 0, 1 ],
+							[ 0.55, 0 ]
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "echo",
+			"volume": 0.35,
+			"segments": [
+				{
+					"id": "s8",
+					"start": 0.105,
+					"length": 0.06,
+					"tone": "lead",
+					"pitch": "G4"
+				},
+				{
+					"id": "s9",
+					"start": 0.175,
+					"length": 0.06,
+					"tone": "lead",
+					"pitch": "C5"
+				},
+				{
+					"id": "s10",
+					"start": 0.245,
+					"length": 0.06,
+					"tone": "lead",
+					"pitch": "E5"
+				},
+				{
+					"id": "s11",
+					"start": 0.315,
+					"length": 0.06,
+					"tone": "lead",
+					"pitch": "G5"
+				},
+				{
+					"id": "s12",
+					"start": 0.385,
+					"length": 0.06,
+					"tone": "lead",
+					"pitch": "C6"
+				},
+				{
+					"id": "s13",
+					"start": 0.455,
+					"length": 0.06,
+					"tone": "lead",
+					"pitch": "E6"
+				}
+			]
+		},
+		{
+			"id": "bell_low",
+			"volume": 0.6,
+			"segments": [
+				{
+					"id": "s14",
+					"start": 0.42,
+					"length": 0.7,
+					"tone": "bell",
+					"pitch": "C5"
+				}
+			]
+		},
+		{
+			"id": "bell_high",
+			"volume": 0.5,
+			"segments": [
+				{
+					"id": "s15",
+					"start": 0.42,
+					"length": 0.7,
+					"tone": "bell",
+					"pitch": "E5"
+				}
+			]
+		},
+		{
+			"id": "sparkle",
+			"volume": 0.3,
+			"segments": [
+				{
+					"id": "s16",
+					"start": 0.54,
+					"length": 0.5,
+					"tone": "lead",
+					"pitch": {
+						"points": [
+							[ 0, "C7", "step" ],
+							[ 0.04, "E7", "step" ],
+							[ 0.08, "G7", "step" ]
+						],
+						"repeat": 0.12
+					},
+					"volume": {
+						"points": [
+							[ 0, 1 ],
+							[ 0.5, 0 ]
+						]
+					}
+				}
+			]
+		}
+	],
+	"duration": 1.22
+}

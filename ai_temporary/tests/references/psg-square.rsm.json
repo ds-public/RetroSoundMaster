@@ -1,0 +1,31 @@
+{
+	"format": "retro_sound_master",
+	"version": 1,
+	"memo": "矩形波とエンベロープ",
+	"tones": {
+		"a": {
+			"source": "psg",
+			"duty": 25,
+			"envelope": {
+				"attack": 0.01,
+				"decay": 0.05,
+				"sustain": 0.6,
+				"release": 0.05
+			}
+		}
+	},
+	"channels": [
+		{
+			"id": "c1",
+			"segments": [
+				{
+					"id": "s1",
+					"start": 0,
+					"length": 0.25,
+					"pitch": "A4",
+					"tone": "a"
+				}
+			]
+		}
+	]
+}

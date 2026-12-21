@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>サンプルを聴く - Retro Sound Master ユーザーズマニュアル</title>
+	<link rel="icon" href="../src/retro_sound_master/gui/retro_sound_master.png">
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<header>
+		<img src="../src/retro_sound_master/gui/retro_sound_master.png" alt="">
+		<strong>Retro Sound Master</strong>
+		<span>ユーザーズマニュアル</span>
+	</header>
+	<div class="page">
+		<nav aria-label="目次">
+			<ul>
+				<li><a href="index.html">はじめに</a></li>
+				<li><a href="gui.html">画面で音を直す</a></li>
+				<li><a href="ai.html">AI に効果音を頼む</a></li>
+				<li><a href="commands.html">AI 向けのコマンド</a></li>
+				<li><a href="export.html">書き出す</a></li>
+				<li><a href="samples.html" aria-current="page">サンプルを聴く</a></li>
+				<li><a href="trouble.html">困ったとき</a></li>
+				<li><a href="../ReleaseNote/index.html">リリースノート</a></li>
+			</ul>
+		</nav>
+		<main>
+			<h1>サンプルを聴く</h1>
+			<p>すべて AI が作った効果音です。その場で再生できます。画面で開くと、どのように作られているかも見られます。</p>
+			<section class="sample">
+			<h3 id="treasure">宝箱を開けた音</h3>
+			<p>矩形波の駆け上がりに、FM の鐘の和音ときらめきを重ねる</p>
+			<audio controls preload="metadata" src="../Samples/treasure.wav"></audio>
+			<a href="../Samples/treasure.wav">WAV を開く</a>
+			<span>編集ファイル: <code>Samples\treasure.rsm.json</code></span>
+			</section>
+			<section class="sample">
+			<h3 id="pickup">アイテム取得音 1</h3>
+			<p>2 段階で音程が上がり、末尾が消えていく</p>
+			<audio controls preload="metadata" src="../Samples/pickup.wav"></audio>
+			<a href="../Samples/pickup.wav">WAV を開く</a>
+			<span>編集ファイル: <code>Samples\pickup.rsm.json</code></span>
+			</section>
+			<section class="sample">
+			<h3 id="pickup2">アイテム取得音 2</h3>
+			<p>短く音程が上がる</p>
+			<audio controls preload="metadata" src="../Samples/pickup2.wav"></audio>
+			<a href="../Samples/pickup2.wav">WAV を開く</a>
+			<span>編集ファイル: <code>Samples\pickup2.rsm.json</code></span>
+			</section>
+			<section class="sample">
+			<h3 id="jump">ジャンプ音 1</h3>
+			<p>発音中に音程が上がる</p>
+			<audio controls preload="metadata" src="../Samples/jump.wav"></audio>
+			<a href="../Samples/jump.wav">WAV を開く</a>
+			<span>編集ファイル: <code>Samples\jump.rsm.json</code></span>
+			</section>
+			<section class="sample">
+			<h3 id="jump2">ジャンプ音 2</h3>
+			<p>矩形波が滑らかに上がる</p>
+			<audio controls preload="metadata" src="../Samples/jump2.wav"></audio>
+			<a href="../Samples/jump2.wav">WAV を開く</a>
+			<span>編集ファイル: <code>Samples\jump2.rsm.json</code></span>
+			</section>
+			<section class="sample">
+			<h3 id="landing">着地音 1</h3>
+			<p>短いノイズに、低い矩形波を重ねる</p>
+			<audio controls preload="metadata" src="../Samples/landing.wav"></audio>
+			<a href="../Samples/landing.wav">WAV を開く</a>
+			<span>編集ファイル: <code>Samples\landing.rsm.json</code></span>
+			</section>
+			<section class="sample">
+			<h3 id="landing2">着地音 2</h3>
+			<p>FM の低い胴鳴りと、短い低域のノイズ</p>
+			<audio controls preload="metadata" src="../Samples/landing2.wav"></audio>
+			<a href="../Samples/landing2.wav">WAV を開く</a>
+			<span>編集ファイル: <code>Samples\landing2.rsm.json</code></span>
+			</section>
+			<section class="sample">
+			<h3 id="alarm">警報音 1</h3>
+			<p>2 つの高さを交互に繰り返す</p>
+			<audio controls preload="metadata" src="../Samples/alarm.wav"></audio>
+			<a href="../Samples/alarm.wav">WAV を開く</a>
+			<span>編集ファイル: <code>Samples\alarm.rsm.json</code></span>
+			</section>
+			<section class="sample">
+			<h3 id="alarm2">警報音 2</h3>
+			<p>FM の 2 音を交互に 4 回繰り返す</p>
+			<audio controls preload="metadata" src="../Samples/alarm2.wav"></audio>
+			<a href="../Samples/alarm2.wav">WAV を開く</a>
+			<span>編集ファイル: <code>Samples\alarm2.rsm.json</code></span>
+			</section>
+			<section class="sample">
+			<h3 id="explosion">爆発音 1</h3>
+			<p>ノイズが次第に粗くなりながら消えていく</p>
+			<audio controls preload="metadata" src="../Samples/explosion.wav"></audio>
+			<a href="../Samples/explosion.wav">WAV を開く</a>
+			<span>編集ファイル: <code>Samples\explosion.rsm.json</code></span>
+			</section>
+			<section class="sample">
+			<h3 id="explosion2">爆発音 2</h3>
+			<p>粗くなっていくノイズと、沈む FM の低音</p>
+			<audio controls preload="metadata" src="../Samples/explosion2.wav"></audio>
+			<a href="../Samples/explosion2.wav">WAV を開く</a>
+			<span>編集ファイル: <code>Samples\explosion2.rsm.json</code></span>
+			</section>
+			<h2 id="open">画面で開く</h2>
+			<p><code>rsm-gui.bat</code> で画面を開き、「開く」から <code>Samples</code> フォルダの編集ファイルを選びます。サンプルを残したまま直す場合は、先に「ファイル」の「別名で保存」を選んでください。</p>
+		</main>
+	</div>
+</body>
+</html>

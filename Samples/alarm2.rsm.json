@@ -1,0 +1,60 @@
+{
+	"format": "retro_sound_master",
+	"version": 1,
+	"memo": "警報音。FM の2音を交互に4回繰り返す",
+	"tones": {
+		"siren": {
+			"source": "opn",
+			"algorithm": 4,
+			"feedback": 0.3,
+			"operators": [
+				{
+					"ratio": 1,
+					"level": 0.45
+				},
+				{},
+				{
+					"ratio": 3,
+					"level": 0.25
+				},
+				{
+					"detune": 8,
+					"level": 0.7
+				}
+			]
+		}
+	},
+	"channels": [
+		{
+			"id": "c1",
+			"segments": [
+				{
+					"id": "s1",
+					"start": 0,
+					"length": 1.6,
+					"tone": "siren",
+					"pitch": {
+						"points": [
+							[ 0, "A5", "step" ],
+							[ 0.2, "E5", "step" ]
+						],
+						"repeat": 0.4
+					},
+					"volume": {
+						"points": [
+							[ 0, 0 ],
+							[ 0.005, 1 ],
+							[ 0.17, 0.85 ],
+							[ 0.195, 0 ],
+							[ 0.2, 0 ],
+							[ 0.205, 1 ],
+							[ 0.37, 0.85 ],
+							[ 0.395, 0 ]
+						],
+						"repeat": 0.4
+					}
+				}
+			]
+		}
+	]
+}

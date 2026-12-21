@@ -1,0 +1,52 @@
+{
+	"format": "retro_sound_master",
+	"version": 1,
+	"memo": "2組の変調と微調整",
+	"tones": {
+		"a": {
+			"source": "opn",
+			"algorithm": 4,
+			"operators": [
+				{
+					"level": 0.35,
+					"ratio": 3.5
+				},
+				{
+					"envelope": {
+						"attack": 0,
+						"decay": 0.25,
+						"sustain": 0,
+						"release": 0
+					}
+				},
+				{
+					"level": 0.2,
+					"ratio": 7,
+					"detune": 5
+				},
+				{
+					"envelope": {
+						"attack": 0,
+						"decay": 0.2,
+						"sustain": 0,
+						"release": 0
+					}
+				}
+			]
+		}
+	},
+	"channels": [
+		{
+			"id": "c1",
+			"segments": [
+				{
+					"id": "s1",
+					"start": 0,
+					"length": 0.25,
+					"pitch": "A4",
+					"tone": "a"
+				}
+			]
+		}
+	]
+}

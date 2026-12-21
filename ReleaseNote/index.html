@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>リリースノート - Retro Sound Master</title>
+	<link rel="icon" href="../src/retro_sound_master/gui/retro_sound_master.png">
+	<link rel="stylesheet" href="../Manual/style.css">
+	<style>
+		main {
+			max-width: 50rem;
+			margin: 0 auto;
+		}
+
+		article {
+			padding: 0.8rem 0;
+			border-bottom: 1px solid var(--line);
+		}
+
+		article p {
+			margin: 0.1rem 0 0;
+		}
+
+		time {
+			color: var(--weak);
+			font-size: 0.92rem;
+		}
+	</style>
+</head>
+<body>
+	<header>
+		<img src="../src/retro_sound_master/gui/retro_sound_master.png" alt="">
+		<strong>Retro Sound Master</strong>
+		<span>リリースノート</span>
+	</header>
+	<main>
+		<h1>リリースノート</h1>
+		<!-- 新しい更新を上に加える。版を上げる指示がなければ、最も新しい版の下に加える -->
+		<h2>Version 1.0.0</h2>
+		<article>
+			<time datetime="2026-12-21T15:11">2026/12/21 15:11</time>
+			<p>概要、導入の手順、基本の使い方をまとめた <code>README.md</code> を加えました。</p>
+		</article>
+		<article>
+			<time datetime="2026-12-21T13:02">2026/12/21 13:02</time>
+			<p>「元の音」の名前を「編集前の音」に変え、比べる音がないときは押せないようにしました。</p>
+			<p>選んだ区間が編集前の音にないときは、その理由と、全体を聴く方法を知らせるようにしました。</p>
+		</article>
+		<article>
+			<time datetime="2026-12-21T12:57">2026/12/21 12:57</time>
+			<p>時間軸の上でホイールを回すと、表示する時間の範囲を通常の 10 倍まで広げられるようにしました。「表示」の「縮小」「拡大」も同じ動きに揃えました。</p>
+			<p>「表示」に「ライトモード」と「ダークモード」を加え、配色を切り替えられるようにしました。</p>
+		</article>
+		<article>
+			<time datetime="2026-12-21T12:00">2026/12/21 12:00</time>
+			<p>区間を選んだまま全体を聴ける「全区間を再生」（Shift＋Space）を加えました。</p>
+			<p>編集中のファイル名を操作バーの右端に移し、未保存の印を色付きの文字にして、ボタンと見分けやすくしました。</p>
+			<p>「ファイル」の「音色を書き出し」を「音声を書き出し」の上に移し、Ctrl＋F を割り当てました。</p>
+		</article>
+		<article>
+			<time datetime="2026-12-21T11:44">2026/12/21 11:44</time>
+			<p>短い音や、離れて置いた区間の音の終わりが、再生で切れる不具合を直しました。</p>
+			<p>「再生」で、選んだ区間だけを鳴らすようにしました。すべて選ぶか、何も選んでいなければ、全体を通しで鳴らします。「区間を再生」と Shift＋Space はなくしました。</p>
+			<p>メニューに「ファイル」「編集」「再生」「表示」を加え、保存や書き出しなどの操作をまとめました。最近使った効果音とループ再生も加えました。</p>
+			<p>「取り消し」を「元に戻す」に改めました。始めたときのままで変えていない場合は、「新規」を押せないようにしました。</p>
+		</article>
+		<article>
+			<time datetime="2026-12-21T10:49">2026/12/21 10:49</time>
+			<p>見本のフォルダを Samples に、仕様書のフォルダを documents に改名しました。</p>
+		</article>
+		<article>
+			<time datetime="2026-12-21T10:40">2026/12/21 10:40</time>
+			<p>sound_effects と output のフォルダをなくし、AI が作った効果音の保存先を、指定がなければ Output の中の効果音名のフォルダとしました。</p>
+		</article>
+		<article>
+			<time datetime="2026-12-21T10:23">2026/12/21 10:23</time>
+			<p>開発用の自動試験、基準音の更新ツール、開発用ライブラリの一覧を、ai_temporary へ移しました。</p>
+		</article>
+		<article>
+			<time datetime="2026-12-21T10:14">2026/12/21 10:14</time>
+			<p>AI が検証作業で作るファイルの置き場所を ai_temporary とし、Git で管理しないようにしました。</p>
+		</article>
+		<article>
+			<time datetime="2026-12-21T09:54">2026/12/21 09:54</time>
+			<p>バージョンを 1.0.0 にしました。ソフトウェアの情報は、SoftwareInfo.json で管理します。</p>
+		</article>
+		<article>
+			<time datetime="2026-12-21T09:54">2026/12/21 09:54</time>
+			<p>「ヘルプ」メニューを追加し、ソフトウェアの情報、マニュアル、リリースノートを表示できるようにしました。</p>
+		</article>
+		<article>
+			<time datetime="2026-12-21T09:54">2026/12/21 09:54</time>
+			<p>HTML のユーザーズマニュアルを追加しました。サンプルの効果音をその場で試聴できます。</p>
+		</article>
+		<article>
+			<time datetime="2026-12-21T09:54">2026/12/21 09:54</time>
+			<p>MIT ライセンスの全文（英語版と日本語版）を追加しました。</p>
+		</article>
+		<article>
+			<time datetime="2026-12-21T09:54">2026/12/21 09:54</time>
+			<p>見本のフォルダを examples から samples に変更し、編集ファイルと WAV の組だけに整理しました。</p>
+		</article>
+		<article>
+			<time datetime="2026-12-21T09:05">2026/12/21 09:05</time>
+			<p>サンプルの効果音「宝箱を開けた音」を追加しました。</p>
+		</article>
+		<article>
+			<time datetime="2026-12-21T09:02">2026/12/21 09:02</time>
+			<p>AI の作業中に「AI が作業中です」と表示し、画面の操作を止める機能を追加しました。</p>
+		</article>
+		<article>
+			<time datetime="2026-12-18T23:43">2026/12/18 23:43</time>
+			<p>BGM 用のプリセット音色と索引を追加し、画面の開く位置と大きさの扱いを改善しました。</p>
+		</article>
+		<article>
+			<time datetime="2026-12-18T01:18">2026/12/18 01:18</time>
+			<p>ウィンドウに専用のアイコンを表示するようにしました。</p>
+		</article>
+		<article>
+			<time datetime="2026-12-18T00:06">2026/12/18 00:06</time>
+			<p>再生の確認に使うライブラリを pygame-ce に変更しました。</p>
+		</article>
+		<article>
+			<time datetime="2026-12-18T00:01">2026/12/18 00:01</time>
+			<p>PATH に登録された Python を使うようにし、Python 3.15 に対応しました。</p>
+		</article>
+		<article>
+			<time datetime="2026-12-17T23:15">2026/12/17 23:15</time>
+			<p>AI 向けの音色作成マニュアルと、BGM 用の音色のひな型を追加しました。</p>
+		</article>
+		<article>
+			<time datetime="2026-12-17T23:15">2026/12/17 23:15</time>
+			<p>画面が表示範囲の外に開くことがある不具合を修正しました。</p>
+		</article>
+		<article>
+			<time datetime="2026-12-17T15:41">2026/12/17 15:41</time>
+			<p>最初の版を作成しました。コマンドによる効果音の作成、画面での編集と試聴、WAV、Ogg、音色の書き出しができます。</p>
+		</article>
+		<article>
+			<time datetime="2026-12-17T15:41">2026/12/17 15:41</time>
+			<p>仕様を確定し、説明書を追加しました。</p>
+		</article>
+		<article>
+			<time datetime="2026-12-17T08:54">2026/12/17 08:54</time>
+			<p>Retro Music Master と共通に使う、96 音の音域、基準の周波数、音色の形式を決めました。</p>
+		</article>
+		<article>
+			<time datetime="2026-12-17T08:41">2026/12/17 08:41</time>
+			<p>使える音源を 8 種類に決めました。</p>
+		</article>
+		<article>
+			<time datetime="2026-12-17T08:33">2026/12/17 08:33</time>
+			<p>開発方針、要件、仕様の案を作成しました。</p>
+		</article>
+	</main>
+</body>
+</html>

@@ -1,0 +1,53 @@
+{
+	"format": "retro_sound_master",
+	"version": 1,
+	"memo": "直列の接続と、持続中の減衰",
+	"tones": {
+		"a": {
+			"source": "opn",
+			"algorithm": 0,
+			"feedback": 0.4,
+			"operators": [
+				{
+					"level": 0.35,
+					"envelope": {
+						"attack": 0,
+						"decay": 0.2,
+						"sustain": 0.3,
+						"release": 0.05
+					}
+				},
+				{
+					"level": 0.3,
+					"ratio": 2
+				},
+				{
+					"level": 0.4
+				},
+				{
+					"envelope": {
+						"attack": 0,
+						"decay": 0.2,
+						"sustain": 0.5,
+						"release": 0.05,
+						"sustain_decay": 1
+					}
+				}
+			]
+		}
+	},
+	"channels": [
+		{
+			"id": "c1",
+			"segments": [
+				{
+					"id": "s1",
+					"start": 0,
+					"length": 0.25,
+					"pitch": "A2",
+					"tone": "a"
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,6 @@
+# -*- coding: utf-8 -*-
+# 開発用ライブラリ。利用者の環境には導入しない
+pytest==9.2.0
+jsonschema==4.26.0
+# 再生の確認（tests/players）だけに使う。pygame と同じ名前で読み込まれるため、同時に導入しない
+pygame-ce==2.5.8

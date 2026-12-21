@@ -1,0 +1,35 @@
+{
+	"format": "retro_sound_master",
+	"version": 1,
+	"memo": "警報音。2つの高さを交互に繰り返す",
+	"tones": {
+		"siren": {
+			"source": "psg",
+			"duty": 50,
+			"envelope": {
+				"release": 0.03
+			}
+		}
+	},
+	"channels": [
+		{
+			"id": "c1",
+			"segments": [
+				{
+					"id": "s1",
+					"start": 0,
+					"length": 1.2,
+					"tone": "siren",
+					"pitch": {
+						"points": [
+							[ 0, "A5", "step" ],
+							[ 0.15, "E5", "step" ]
+						],
+						"repeat": 0.3
+					},
+					"volume": 0.9
+				}
+			]
+		}
+	]
+}

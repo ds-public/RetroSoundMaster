@@ -1,0 +1,47 @@
+{
+	"format": "retro_sound_master",
+	"version": 1,
+	"memo": "3組の変調と4段階のエンベロープ",
+	"tones": {
+		"a": {
+			"source": "dx7",
+			"algorithm": 5,
+			"feedback": 0.3,
+			"operators": [
+				{
+					"envelope": {
+						"times": [ 0, 0.2, 0.5, 0.05 ],
+						"levels": [ 1, 0.6, 0, 0 ]
+					}
+				},
+				{
+					"level": 0.3,
+					"ratio": 14
+				},
+				{},
+				{
+					"level": 0.4
+				},
+				{},
+				{
+					"level": 0.3,
+					"detune": 7
+				}
+			]
+		}
+	},
+	"channels": [
+		{
+			"id": "c1",
+			"segments": [
+				{
+					"id": "s1",
+					"start": 0,
+					"length": 0.25,
+					"pitch": "A4",
+					"tone": "a"
+				}
+			]
+		}
+	]
+}

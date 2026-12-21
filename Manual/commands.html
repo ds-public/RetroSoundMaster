@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>AI 向けのコマンド - Retro Sound Master ユーザーズマニュアル</title>
+	<link rel="icon" href="../src/retro_sound_master/gui/retro_sound_master.png">
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<header>
+		<img src="../src/retro_sound_master/gui/retro_sound_master.png" alt="">
+		<strong>Retro Sound Master</strong>
+		<span>ユーザーズマニュアル</span>
+	</header>
+	<div class="page">
+		<nav aria-label="目次">
+			<ul>
+				<li><a href="index.html">はじめに</a></li>
+				<li><a href="gui.html">画面で音を直す</a></li>
+				<li><a href="ai.html">AI に効果音を頼む</a></li>
+				<li><a href="commands.html" aria-current="page">AI 向けのコマンド</a></li>
+				<li><a href="export.html">書き出す</a></li>
+				<li><a href="samples.html">サンプルを聴く</a></li>
+				<li><a href="trouble.html">困ったとき</a></li>
+				<li><a href="../ReleaseNote/index.html">リリースノート</a></li>
+			</ul>
+		</nav>
+		<main>
+			<h1>AI 向けのコマンド</h1>
+			<p>AI が使うコマンドです。人間が PowerShell から実行することもできます。このページの <code>rsm</code> は、ツールのフォルダにある <code>rsm.bat</code> を指します。</p>
+			<p class="note">AI は、最初に <code>rsm info</code> を実行してください。編集ファイルの書き方、操作、値の範囲など、作業に必要な説明がすべて返ります。BGM 用の音色を作る場合は、<code>documents\14-ToneManualForAI.md</code> を先に読んでください。</p>
+			<h2 id="steps">作業の手順</h2>
+			<pre><code>rsm info
+rsm info effect
+rsm info psg
+rsm work begin "取得音を作成中"
+rsm create pickup.rsm.json --input 設定.json
+rsm analyze pickup.rsm.json
+rsm edit pickup.rsm.json --set s2.volume=0.5
+rsm render pickup.rsm.json --output pickup.wav
+rsm work end
+rsm gui pickup.rsm.json</code></pre>
+			<p>結果は、必ず 1 つの JSON で返ります。失敗した場合は何も保存せず、<code>errors</code> に場所と理由を示します。</p>
+			<h2 id="list">コマンドの一覧</h2>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>コマンド</th><th>役割</th><th>主な指定</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>rsm info [&lt;対象&gt;]</code></td><td>使い方を返す</td><td><code>effect</code>、<code>example</code>、<code>analysis</code>、<code>operations</code>、各音源名</td></tr>
+						<tr><td><code>rsm create &lt;編集ファイル&gt;</code></td><td>設定から編集ファイルを作る</td><td><code>--input &lt;JSON&gt;</code></td></tr>
+						<tr><td><code>rsm show &lt;編集ファイル&gt;</code></td><td>現在の設定を返す</td><td><code>--target &lt;場所&gt;</code>、<code>--include-samples</code></td></tr>
+						<tr><td><code>rsm edit &lt;編集ファイル&gt;</code></td><td>指定した箇所だけを変更する</td><td><code>--set &lt;場所&gt;=&lt;値&gt;</code>、<code>--operations &lt;JSON&gt;</code>、<code>--output &lt;保存先&gt;</code></td></tr>
+						<tr><td><code>rsm check &lt;編集ファイル&gt;</code></td><td>誤りがないかを調べる</td><td></td></tr>
+						<tr><td><code>rsm analyze &lt;編集ファイル&gt;</code></td><td>音の高さ、音量、明るさを数値で返す</td><td><code>--channel &lt;ID&gt;</code>、<code>--sections &lt;数&gt;</code>、<code>--interval &lt;秒&gt;</code></td></tr>
+						<tr><td><code>rsm render &lt;編集ファイル&gt;</code></td><td>音声を書き出す</td><td><code>--output &lt;音声&gt;</code>、<code>--rate &lt;Hz&gt;</code>、<code>--quality &lt;0〜10&gt;</code>、<code>--force</code></td></tr>
+						<tr><td><code>rsm import-sample &lt;編集ファイル&gt;</code></td><td>PCM の素材を取り込む</td><td><code>--tone &lt;音色名&gt;</code>、<code>--input &lt;WAV&gt;</code>、<code>--replace-source</code>、<code>--from &lt;秒&gt;</code>、<code>--to &lt;秒&gt;</code></td></tr>
+						<tr><td><code>rsm export-tone &lt;編集ファイル&gt;</code></td><td>Retro Music Master 用の音色を書き出す</td><td><code>--tone &lt;音色名&gt;</code>、<code>--output &lt;JSON&gt;</code></td></tr>
+						<tr><td><code>rsm gui [&lt;編集ファイル&gt;]</code></td><td>画面を開く</td><td></td></tr>
+						<tr><td><code>rsm work begin &lt;内容&gt;</code></td><td>画面の操作を止め、作業の内容を表示する</td><td></td></tr>
+						<tr><td><code>rsm work note &lt;内容&gt;</code></td><td>表示している内容を変える</td><td></td></tr>
+						<tr><td><code>rsm work end</code></td><td>画面の操作を戻す</td><td></td></tr>
+					</tbody>
+				</table>
+			</div>
+			<ul>
+				<li>編集ファイルの名前は <code>.rsm.json</code> で終わる必要があります。</li>
+				<li>各コマンドの指定は <code>rsm &lt;コマンド&gt; --help</code> で確かめられます。</li>
+				<li>配列などを渡すときは、端末が引用符を取り除くことがあるため、<code>--operations</code> でファイルを指定します。</li>
+				<li>同じ名前のファイルがあると失敗します。上書きするときだけ <code>--force</code> を付けます。</li>
+				<li>作業を終えたときだけでなく、失敗したときや人間に質問するときも、<code>rsm work end</code> で画面を戻します。</li>
+			</ul>
+			<h2 id="codes">終了コード</h2>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>値</th><th>意味</th><th>対処</th></tr>
+					</thead>
+					<tbody>
+						<tr><td>0</td><td>成功</td><td></td></tr>
+						<tr><td>1、2</td><td>設定か、引数の誤り</td><td><code>errors</code> に従って直す</td></tr>
+						<tr><td>3</td><td>ファイルの読み書きの失敗</td><td>場所、同じ名前のファイルの有無を確かめる</td></tr>
+						<tr><td>4</td><td>必要なライブラリがない</td><td><code>setup.bat</code> などの導入の手順を、利用者に伝える</td></tr>
+						<tr><td>5</td><td>内部エラー</td><td>利用者に報告する</td></tr>
+						<tr><td>7</td><td>作業状態の不一致</td><td>強制解除された場合は、利用者に確かめてから <code>rsm work begin</code> でやり直す</td></tr>
+					</tbody>
+				</table>
+			</div>
+		</main>
+	</div>
+</body>
+</html>

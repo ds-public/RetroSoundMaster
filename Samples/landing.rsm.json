@@ -1,0 +1,66 @@
+{
+	"format": "retro_sound_master",
+	"version": 1,
+	"memo": "着地音。短いノイズに低い矩形波を重ねる",
+	"tones": {
+		"dust": {
+			"source": "psg",
+			"square_volume": 0,
+			"noise_volume": 1
+		},
+		"thud": {
+			"source": "psg"
+		}
+	},
+	"channels": [
+		{
+			"id": "c1",
+			"volume": 0.8,
+			"segments": [
+				{
+					"id": "s1",
+					"start": 0,
+					"length": 0.16,
+					"tone": "dust",
+					"pitch": "A4",
+					"noise_rate": {
+						"points": [
+							[ 0, 9000 ],
+							[ 0.16, 2000 ]
+						]
+					},
+					"volume": {
+						"points": [
+							[ 0, 1 ],
+							[ 0.03, 0.7 ],
+							[ 0.16, 0 ]
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "c2",
+			"segments": [
+				{
+					"id": "s2",
+					"start": 0,
+					"length": 0.12,
+					"tone": "thud",
+					"pitch": {
+						"points": [
+							[ 0, 160 ],
+							[ 0.12, 50 ]
+						]
+					},
+					"volume": {
+						"points": [
+							[ 0, 1 ],
+							[ 0.12, 0 ]
+						]
+					}
+				}
+			]
+		}
+	]
+}

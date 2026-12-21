@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>AI に効果音を頼む - Retro Sound Master ユーザーズマニュアル</title>
+	<link rel="icon" href="../src/retro_sound_master/gui/retro_sound_master.png">
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<header>
+		<img src="../src/retro_sound_master/gui/retro_sound_master.png" alt="">
+		<strong>Retro Sound Master</strong>
+		<span>ユーザーズマニュアル</span>
+	</header>
+	<div class="page">
+		<nav aria-label="目次">
+			<ul>
+				<li><a href="index.html">はじめに</a></li>
+				<li><a href="gui.html">画面で音を直す</a></li>
+				<li><a href="ai.html" aria-current="page">AI に効果音を頼む</a></li>
+				<li><a href="commands.html">AI 向けのコマンド</a></li>
+				<li><a href="export.html">書き出す</a></li>
+				<li><a href="samples.html">サンプルを聴く</a></li>
+				<li><a href="trouble.html">困ったとき</a></li>
+				<li><a href="../ReleaseNote/index.html">リリースノート</a></li>
+			</ul>
+		</nav>
+		<main>
+			<h1>AI に効果音を頼む</h1>
+			<p>Claude Code など、コマンドを実行できる AI に効果音の作成を頼めます。ツール自体に AI は入っていません。</p>
+			<h2 id="first">最初の頼み方</h2>
+			<p>ツールの場所、最初に <code>info</code> を見ること、保存する場所を伝えます。</p>
+			<blockquote>「（このフォルダの場所）\rsm.bat」で、アイテム取得音を作ってください。最初に rsm.bat info を実行して、使い方を調べてください。短く、2 段階で音程が上がる明るい音にして、sounds\pickup.rsm.json に保存してください。</blockquote>
+			<p>次のことを伝えると、意図に近い音になります。</p>
+			<ul>
+				<li>用途（取得音、爆発、扉が開く音など）と長さ</li>
+				<li>音程の動き、明るさ、重さ</li>
+				<li>参考にしたい機種の雰囲気や、使いたい音源</li>
+			</ul>
+			<p class="note">AI は音を聴けません。分析した数値で確かめているため、最後は必ず人間が聴いて判断してください。</p>
+			<h2 id="revise">直してもらう</h2>
+			<p>聴いて気になったところを、言葉で伝えます。</p>
+			<blockquote>末尾だけ小さくしてください。ほかは変えないでください。</blockquote>
+			<ul>
+				<li>画面で直した後は、<strong>保存してから</strong>頼みます。保存していない変更は、AI からは見えません。</li>
+				<li>画面は開いたままで構いません。保存していない変更がなければ、AI の変更は自動で反映されます。変更がある場合は、どちらを使うかを選べます。</li>
+				<li><kbd>C</kbd> で、AI が直す前の音と比べられます。</li>
+			</ul>
+			<h2 id="lock">「AI が作業中です」と表示されたら</h2>
+			<p>AI の作業中は、画面が暗くなり、人間は操作できません。作業が終わると元に戻ります。</p>
+			<ul>
+				<li>AI が途中で止まった場合も、最後の操作から 5 分で自動的に戻ります。</li>
+				<li>すぐに操作したいときは「強制解除」を押します。その後、AI は作業を始め直すまで編集ファイルを変更できません。</li>
+			</ul>
+		</main>
+	</div>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{
+	"format": "retro_sound_master",
+	"version": 1,
+	"memo": "ひな型の波形",
+	"tones": {
+		"a": {
+			"source": "wavetable",
+			"wave": [ 123, 115, 107, 99, 91, 83, 75, 67, 60, 52, 44, 36, 28, 20, 12, 4, -4, -12, -20, -28, -36, -44, -52, -60, -67, -75, -83, -91, -99, -107, -115, -123 ],
+			"envelope": {
+				"attack": 0.005,
+				"decay": 0.1,
+				"sustain": 0.5,
+				"release": 0.05
+			}
+		}
+	},
+	"channels": [
+		{
+			"id": "c1",
+			"segments": [
+				{
+					"id": "s1",
+					"start": 0,
+					"length": 0.25,
+					"pitch": "A4",
+					"tone": "a"
+				}
+			]
+		}
+	]
+}

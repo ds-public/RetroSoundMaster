@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>はじめに - Retro Sound Master ユーザーズマニュアル</title>
+	<link rel="icon" href="../src/retro_sound_master/gui/retro_sound_master.png">
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<header>
+		<img src="../src/retro_sound_master/gui/retro_sound_master.png" alt="">
+		<strong>Retro Sound Master</strong>
+		<span>ユーザーズマニュアル</span>
+	</header>
+	<div class="page">
+		<nav aria-label="目次">
+			<ul>
+				<li><a href="index.html" aria-current="page">はじめに</a></li>
+				<li><a href="gui.html">画面で音を直す</a></li>
+				<li><a href="ai.html">AI に効果音を頼む</a></li>
+				<li><a href="commands.html">AI 向けのコマンド</a></li>
+				<li><a href="export.html">書き出す</a></li>
+				<li><a href="samples.html">サンプルを聴く</a></li>
+				<li><a href="trouble.html">困ったとき</a></li>
+				<li><a href="../ReleaseNote/index.html">リリースノート</a></li>
+			</ul>
+		</nav>
+		<main>
+			<h1>はじめに</h1>
+			<p>Retro Sound Master は、レトロ風ゲームの効果音を作るツールです。Retro Music Master で使う、BGM 用の音色も作れます。</p>
+			<p>基本の使い方は、<strong>AI が効果音を作り、人間が手直しする</strong>ことです。AI は専用のコマンドで音を作り、人間は画面で聴きながら、気になるところを直します。もちろん、最初から人間が画面だけで作ることもできます。</p>
+			<figure>
+			<a href="images/window.png"><img src="images/window.png" alt="効果音を開いた主画面。左に時間軸と変化曲線、右に区間と音色の設定が並ぶ"></a>
+			<figcaption>主画面。サンプルの効果音「treasure」を開いたところ</figcaption>
+			</figure>
+			<h2 id="flow">作業の流れ</h2>
+			<ol>
+				<li><strong>AI に頼む。</strong> どのような音が欲しいかを伝えると、AI がコマンドで効果音を作ります。<a href="ai.html">AI に効果音を頼む</a></li>
+				<li><strong>人間が聴いて直す。</strong> 画面で再生し、長さ、音程、音量、音色を直します。<a href="gui.html">画面で音を直す</a></li>
+				<li><strong>必要なら、もう一度 AI に頼む。</strong> 保存してから続きを頼みます。AI の変更は、開いている画面に自動で反映されます。</li>
+				<li><strong>書き出す。</strong> ゲームで使う WAV や Ogg にします。<a href="export.html">書き出す</a></li>
+			</ol>
+			<p>まずは <a href="samples.html">サンプル</a> を聴いてみてください。どの音も AI が作ったものです。</p>
+			<h2 id="setup">導入</h2>
+			<p>必要なものは、Windows 11、Python 3.12 以上、インターネット接続です。</p>
+			<ol>
+				<li><a href="https://www.python.org/">Python</a> を導入し、PATH に登録します。</li>
+				<li>このツールのフォルダにある <code>setup.bat</code> をダブルクリックします。このフォルダの中だけに、必要なライブラリを導入します。</li>
+				<li>「準備が完了しました。」と表示されれば終わりです。</li>
+			</ol>
+			<p>フォルダを移動した場合と、Python を更新した場合は、<code>setup.bat</code> をもう一度実行してください。</p>
+			<h2 id="start">起動</h2>
+			<p><code>rsm-gui.bat</code> をダブルクリックすると、画面が開きます。編集ファイル（<code>.rsm.json</code>）を <code>rsm-gui.bat</code> へドラッグすると、そのファイルを開きます。</p>
+			<h2 id="structure">効果音の組み立て</h2>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>名前</th><th>内容</th></tr>
+					</thead>
+					<tbody>
+						<tr><td>編集ファイル</td><td>音の設計図。<code>.rsm.json</code> で保存し、後から何度でも直せる。ゲームには入れない</td></tr>
+						<tr><td>音色</td><td>音の素材。PSG・SSG、4 種類の FM、波形メモリ、加算合成、PCM の 8 種類の音源から選ぶ</td></tr>
+						<tr><td>発音区間</td><td>いつ、どの高さで、どの音色を鳴らすか。長さを持つ箱として時間軸に並べる</td></tr>
+						<tr><td>チャンネル</td><td>発音区間を並べる行。同じ行の中では重ねられないため、重ねる音は別のチャンネルに置く</td></tr>
+						<tr><td>変化曲線</td><td>1 つの発音区間の中で、音程や音量などを変える線</td></tr>
+					</tbody>
+				</table>
+			</div>
+		</main>
+	</div>
+</body>
+</html>

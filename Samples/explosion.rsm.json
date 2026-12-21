@@ -1,0 +1,67 @@
+{
+	"format": "retro_sound_master",
+	"version": 1,
+	"memo": "爆発音。ノイズが次第に粗くなりながら消えていく",
+	"tones": {
+		"blast": {
+			"source": "psg",
+			"square_volume": 0,
+			"noise_volume": 1
+		},
+		"boom": {
+			"source": "psg"
+		}
+	},
+	"channels": [
+		{
+			"id": "c1",
+			"segments": [
+				{
+					"id": "s1",
+					"start": 0,
+					"length": 1,
+					"tone": "blast",
+					"pitch": "A4",
+					"noise_rate": {
+						"points": [
+							[ 0, 10000 ],
+							[ 0.15, 4000 ],
+							[ 1, 600 ]
+						]
+					},
+					"volume": {
+						"points": [
+							[ 0, 1 ],
+							[ 0.1, 0.85 ],
+							[ 1, 0 ]
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "c2",
+			"volume": 0.7,
+			"segments": [
+				{
+					"id": "s2",
+					"start": 0,
+					"length": 0.35,
+					"tone": "boom",
+					"pitch": {
+						"points": [
+							[ 0, 180 ],
+							[ 0.35, 35 ]
+						]
+					},
+					"volume": {
+						"points": [
+							[ 0, 1 ],
+							[ 0.35, 0 ]
+						]
+					}
+				}
+			]
+		}
+	]
+}

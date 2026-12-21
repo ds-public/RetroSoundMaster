@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>書き出す - Retro Sound Master ユーザーズマニュアル</title>
+	<link rel="icon" href="../src/retro_sound_master/gui/retro_sound_master.png">
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<header>
+		<img src="../src/retro_sound_master/gui/retro_sound_master.png" alt="">
+		<strong>Retro Sound Master</strong>
+		<span>ユーザーズマニュアル</span>
+	</header>
+	<div class="page">
+		<nav aria-label="目次">
+			<ul>
+				<li><a href="index.html">はじめに</a></li>
+				<li><a href="gui.html">画面で音を直す</a></li>
+				<li><a href="ai.html">AI に効果音を頼む</a></li>
+				<li><a href="commands.html">AI 向けのコマンド</a></li>
+				<li><a href="export.html" aria-current="page">書き出す</a></li>
+				<li><a href="samples.html">サンプルを聴く</a></li>
+				<li><a href="trouble.html">困ったとき</a></li>
+				<li><a href="../ReleaseNote/index.html">リリースノート</a></li>
+			</ul>
+		</nav>
+		<main>
+			<h1>書き出す</h1>
+			<h2 id="audio">ゲーム用の音声を書き出す</h2>
+			<p>画面の「ファイル」にある「音声を書き出し」（<kbd>Ctrl</kbd>＋<kbd>E</kbd>）で、形式とサンプルレートを選びます。コマンドでも書き出せます。</p>
+			<pre><code>rsm render Samples\treasure.rsm.json --output treasure.wav</code></pre>
+			<p>ゲームに入れるのは、書き出した音声だけで構いません。編集ファイルは、後で直すために手元に残します。</p>
+			<h2 id="format">形式の選び方</h2>
+			<p>迷ったら WAV、44,100 Hz を選びます。効果音は短いため、WAV でも小さく収まります。</p>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>利用先</th><th>お勧め</th></tr>
+					</thead>
+					<tbody>
+						<tr><td>Unity、Godot</td><td>WAV。取り込んだ後にエンジン側で圧縮できる</td></tr>
+						<tr><td>Unreal Engine</td><td>WAV。Ogg も内部で WAV に変換される</td></tr>
+						<tr><td>ブラウザ</td><td>WAV。容量を減らしたい場合は Ogg</td></tr>
+						<tr><td>Python（pygame）</td><td>WAV または Ogg</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<ul>
+				<li>音量が足りない場合は、画面下の「最大振幅」を見ながら全体の音量を上げます。音割れの警告が出たら、示された値まで下げます。</li>
+				<li>すき間なく繰り返す音には WAV を使います。ブラウザによっては、Ogg の末尾がわずかに欠けることがあります。</li>
+			</ul>
+			<h2 id="tone">BGM 用の音色を書き出す</h2>
+			<p>Retro Music Master で使う音色は、画面の「ファイル」にある「音色を書き出し」（<kbd>Ctrl</kbd>＋<kbd>F</kbd>）か、次のコマンドで書き出します。</p>
+			<pre><code>rsm export-tone Samples\treasure.rsm.json --tone bell --output bell</code></pre>
+			<p>含まれるのは音色だけです。音程や音量の動き、区間ごとに置き換えた値は含まれません。</p>
+		</main>
+	</div>
+</body>
+</html>

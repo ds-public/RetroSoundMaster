@@ -1,0 +1,89 @@
+{
+	"format": "retro_sound_master",
+	"version": 1,
+	"memo": "爆発音。粗くなっていくノイズと、沈む FM の低音",
+	"tones": {
+		"blast": {
+			"source": "psg",
+			"square_volume": 0,
+			"noise_volume": 1
+		},
+		"boom": {
+			"source": "opn",
+			"algorithm": 4,
+			"feedback": 0.6,
+			"operators": [
+				{
+					"ratio": 1.41,
+					"level": 0.5
+				},
+				{},
+				{
+					"ratio": 0.5,
+					"level": 0.4
+				},
+				{
+					"level": 0.7
+				}
+			]
+		}
+	},
+	"channels": [
+		{
+			"id": "c1",
+			"volume": 0.8,
+			"segments": [
+				{
+					"id": "s1",
+					"start": 0,
+					"length": 1.1,
+					"tone": "blast",
+					"pitch": 100,
+					"noise_rate": {
+						"points": [
+							[ 0, 8000 ],
+							[ 0.12, 2500 ],
+							[ 0.5, 700 ],
+							[ 1.1, 150 ]
+						]
+					},
+					"volume": {
+						"points": [
+							[ 0, 1 ],
+							[ 0.1, 0.95 ],
+							[ 0.5, 0.7 ],
+							[ 0.9, 0.35 ],
+							[ 1.1, 0 ]
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "c2",
+			"volume": 1,
+			"segments": [
+				{
+					"id": "s2",
+					"start": 0,
+					"length": 0.7,
+					"tone": "boom",
+					"pitch": {
+						"points": [
+							[ 0, 180 ],
+							[ 0.15, 80 ],
+							[ 0.7, 35 ]
+						]
+					},
+					"volume": {
+						"points": [
+							[ 0, 1 ],
+							[ 0.3, 0.85 ],
+							[ 0.7, 0 ]
+						]
+					}
+				}
+			]
+		}
+	]
+}

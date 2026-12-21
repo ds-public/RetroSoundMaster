@@ -1,0 +1,40 @@
+{
+	"format": "retro_sound_master",
+	"version": 1,
+	"memo": "8ビットの素材の繰り返し",
+	"tones": {
+		"a": {
+			"source": "pcm",
+			"sample": {
+				"rate": 8000,
+				"bits": 8,
+				"data": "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"
+			},
+			"root_pitch": 250,
+			"loop": {
+				"start": 0.02,
+				"end": 0.18
+			},
+			"envelope": {
+				"attack": 0,
+				"decay": 0,
+				"sustain": 1,
+				"release": 0.05
+			}
+		}
+	},
+	"channels": [
+		{
+			"id": "c1",
+			"segments": [
+				{
+					"id": "s1",
+					"start": 0,
+					"length": 0.5,
+					"pitch": "A4",
+					"tone": "a"
+				}
+			]
+		}
+	]
+}

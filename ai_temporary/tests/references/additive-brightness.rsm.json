@@ -1,0 +1,128 @@
+{
+	"format": "retro_sound_master",
+	"version": 1,
+	"memo": "明るさの変化",
+	"tones": {
+		"a": {
+			"source": "additive",
+			"harmonics": [
+				{
+					"level": 1
+				},
+				{
+					"level": 0.5
+				},
+				{
+					"level": 0.3333
+				},
+				{
+					"level": 0.25
+				},
+				{
+					"level": 0.2
+				},
+				{
+					"level": 0.1667
+				},
+				{
+					"level": 0.1429
+				},
+				{
+					"level": 0.125
+				},
+				{
+					"level": 0.1111
+				},
+				{
+					"level": 0.1
+				},
+				{
+					"level": 0.0909
+				},
+				{
+					"level": 0.0833
+				},
+				{
+					"level": 0.0769
+				},
+				{
+					"level": 0.0714
+				},
+				{
+					"level": 0.0667
+				},
+				{
+					"level": 0.0625
+				},
+				{
+					"level": 0.0588
+				},
+				{
+					"level": 0.0556
+				},
+				{
+					"level": 0.0526
+				},
+				{
+					"level": 0.05
+				},
+				{
+					"level": 0.0476
+				},
+				{
+					"level": 0.0455
+				},
+				{
+					"level": 0.0435
+				},
+				{
+					"level": 0.0417
+				},
+				{
+					"level": 0.04
+				},
+				{
+					"level": 0.0385
+				},
+				{
+					"level": 0.037
+				},
+				{
+					"level": 0.0357
+				},
+				{
+					"level": 0.0345
+				},
+				{
+					"level": 0.0333
+				},
+				{
+					"level": 0.0323
+				},
+				{
+					"level": 0.0312
+				}
+			]
+		}
+	},
+	"channels": [
+		{
+			"id": "c1",
+			"segments": [
+				{
+					"id": "s1",
+					"start": 0,
+					"length": 0.25,
+					"pitch": "A4",
+					"brightness": {
+						"points": [
+							[ 0, 1.5 ],
+							[ 0.25, 0.2 ]
+						]
+					},
+					"tone": "a"
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,25 @@
+{
+	"format": "retro_sound_master",
+	"version": 1,
+	"memo": "16点の波形",
+	"tones": {
+		"a": {
+			"source": "wavetable",
+			"wave": [ 0, 40, 80, 127, 60, -20, 30, 90, -10, -70, -128, -60, 20, -40, -90, -30 ]
+		}
+	},
+	"channels": [
+		{
+			"id": "c1",
+			"segments": [
+				{
+					"id": "s1",
+					"start": 0,
+					"length": 0.25,
+					"pitch": "A4",
+					"tone": "a"
+				}
+			]
+		}
+	]
+}

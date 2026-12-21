@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=84"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "retro-synth"
+version = "0.3.0"
+description = "レトロ風の音色を合成するエンジン"
+requires-python = ">=3.12"
+dependencies = ["numpy>=2.5"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+retro_synth = ["schema/*.json"]

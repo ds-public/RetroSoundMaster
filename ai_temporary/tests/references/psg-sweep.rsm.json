@@ -1,0 +1,39 @@
+{
+	"format": "retro_sound_master",
+	"version": 1,
+	"memo": "音程の変化、デューティ比の変化、ビブラート",
+	"tones": {
+		"a": {
+			"source": "psg",
+			"vibrato": {
+				"rate": 8,
+				"depth": 0.5
+			}
+		}
+	},
+	"channels": [
+		{
+			"id": "c1",
+			"segments": [
+				{
+					"id": "s1",
+					"start": 0,
+					"length": 0.25,
+					"pitch": {
+						"points": [
+							[ 0, 300 ],
+							[ 0.25, 1200 ]
+						]
+					},
+					"duty": {
+						"points": [
+							[ 0, 10 ],
+							[ 0.25, 50 ]
+						]
+					},
+					"tone": "a"
+				}
+			]
+		}
+	]
+}

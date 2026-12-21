@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>画面で音を直す - Retro Sound Master ユーザーズマニュアル</title>
+	<link rel="icon" href="../src/retro_sound_master/gui/retro_sound_master.png">
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<header>
+		<img src="../src/retro_sound_master/gui/retro_sound_master.png" alt="">
+		<strong>Retro Sound Master</strong>
+		<span>ユーザーズマニュアル</span>
+	</header>
+	<div class="page">
+		<nav aria-label="目次">
+			<ul>
+				<li><a href="index.html">はじめに</a></li>
+				<li><a href="gui.html" aria-current="page">画面で音を直す</a></li>
+				<li><a href="ai.html">AI に効果音を頼む</a></li>
+				<li><a href="commands.html">AI 向けのコマンド</a></li>
+				<li><a href="export.html">書き出す</a></li>
+				<li><a href="samples.html">サンプルを聴く</a></li>
+				<li><a href="trouble.html">困ったとき</a></li>
+				<li><a href="../ReleaseNote/index.html">リリースノート</a></li>
+			</ul>
+		</nav>
+		<main>
+			<h1>画面で音を直す</h1>
+			<h2 id="screen">画面の構成</h2>
+			<figure>
+			<a href="images/window.png"><img src="images/window.png" alt="主画面の全体"></a>
+			<figcaption>画像を選ぶと、大きく表示します</figcaption>
+			</figure>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>位置</th><th>内容</th></tr>
+					</thead>
+					<tbody>
+						<tr><td>上</td><td>メニューと、よく使う操作を並べた 2 段の操作バー。すべての操作は、メニューの「ファイル」「編集」「再生」「表示」「ヘルプ」にある。右端は、編集中のファイル名と未保存の印</td></tr>
+						<tr><td>左上</td><td>時間軸。チャンネルごとに発音区間が並ぶ</td></tr>
+						<tr><td>左下</td><td>変化曲線。選んだ区間の音量、音程などの動き</td></tr>
+						<tr><td>右上</td><td>区間の設定。開始、長さ、音程、音量、使う音色</td></tr>
+						<tr><td>右下</td><td>音色の設定。音源と、音源ごとの項目</td></tr>
+						<tr><td>下</td><td>通知、最大振幅、音割れの有無、長さ</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<h2 id="play">聴く</h2>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>したいこと</th><th>操作</th></tr>
+					</thead>
+					<tbody>
+						<tr><td>選んだ区間だけを聴く、止める</td><td>区間を選んで <kbd>Space</kbd>。<kbd>Ctrl</kbd>＋クリックで、いくつでも選べる</td></tr>
+						<tr><td>全体を通しで聴く</td><td>「全区間を再生」（<kbd>Shift</kbd>＋<kbd>Space</kbd>）。区間は選んだままでよい</td></tr>
+						<tr><td>繰り返して聴く</td><td>「ループ」を付ける（<kbd>L</kbd>）</td></tr>
+						<tr><td>特定のチャンネルだけを聴く</td><td>時間軸の左の「単独」。鳴らしたくないものは「消音」</td></tr>
+						<tr><td>直す前の音と比べる</td><td><kbd>C</kbd> で「編集前の音」と切り替え。ファイルを開いたとき（AI が更新した場合は、その更新を読み込んだとき）の音が鳴る</td></tr>
+						<tr><td>直すたびに自動で聴く</td><td>メニューの「再生」で「変更後に自動で再生」を付ける</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<h2 id="view">見やすくする</h2>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>したいこと</th><th>操作</th></tr>
+					</thead>
+					<tbody>
+						<tr><td>広い時間を見る</td><td>時間軸の上でホイールを上に回す。通常の 10 倍まで広がる</td></tr>
+						<tr><td>元の範囲に戻す</td><td>ホイールを下に回す。一度に戻すなら <kbd>Ctrl</kbd>＋<kbd>0</kbd></td></tr>
+						<tr><td>細かい部分を大きくする</td><td><kbd>Ctrl</kbd> を押しながら、ホイールを下に回す</td></tr>
+						<tr><td>暗い配色、明るい配色にする</td><td>メニューの「表示」で「ダークモード」「ライトモード」を選ぶ。次に開いたときも同じ配色になる</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<h2 id="edit">音を直す</h2>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>したいこと</th><th>操作</th></tr>
+					</thead>
+					<tbody>
+						<tr><td>直す場所を選ぶ</td><td>左上の時間軸で、区間をクリック</td></tr>
+						<tr><td>鳴る時刻を変える</td><td>区間をドラッグ。<kbd>Alt</kbd> を押している間は、ほかの区間に吸い付かない</td></tr>
+						<tr><td>音の長さを変える</td><td>区間の端をドラッグ</td></tr>
+						<tr><td>区間を増やす</td><td>空いた場所をダブルクリック、または <kbd>Insert</kbd></td></tr>
+						<tr><td>末尾を小さくする、早く消す</td><td>左下の「音量」の曲線で、右側の点を下げるか、左へ動かす</td></tr>
+						<tr><td>音程の動きを変える</td><td>左下の「音程」を選び、点を動かす</td></tr>
+						<tr><td>曲線の点を増やす</td><td>曲線の空いた場所をダブルクリック</td></tr>
+						<tr><td>一定の値を、動く値に変える</td><td>左下の「曲線にする」</td></tr>
+						<tr><td>音色を変える</td><td>右下の「音色の設定」で値を入力し、<kbd>Enter</kbd> を押す</td></tr>
+						<tr><td>元に戻す、やり直す</td><td><kbd>Ctrl</kbd>＋<kbd>Z</kbd>、<kbd>Ctrl</kbd>＋<kbd>Y</kbd></td></tr>
+						<tr><td>保存する</td><td><kbd>Ctrl</kbd>＋<kbd>S</kbd></td></tr>
+					</tbody>
+				</table>
+			</div>
+			<p class="note">複数の区間が同じ音色を使っている場合、音色を変えるとすべてに影響します。1 つの区間だけを変えるときは、右上の「別の音色にする」を先に押してください。</p>
+			<h2 id="new">新しい音を画面だけで作る</h2>
+			<ol>
+				<li><code>rsm-gui.bat</code> で画面を開きます。空のチャンネルと音色が 1 つずつ用意されています。</li>
+				<li>時間軸の空いた場所をダブルクリックして、発音区間を置きます。</li>
+				<li>左下の曲線で、音程と音量の動きを付けます。</li>
+				<li>右下の「音色の設定」で、音源と音色を選びます。</li>
+				<li><kbd>Ctrl</kbd>＋<kbd>S</kbd> で保存します。</li>
+			</ol>
+			<h2 id="keys">キーの一覧</h2>
+			<div class="table">
+				<table>
+					<thead>
+						<tr><th>キー</th><th>操作</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><kbd>Space</kbd></td><td>選んだ区間を再生、または停止。すべて選ぶか、何も選んでいなければ全体を再生</td></tr>
+						<tr><td><kbd>Shift</kbd>＋<kbd>Space</kbd></td><td>選択を変えずに、全区間を再生</td></tr>
+						<tr><td><kbd>L</kbd></td><td>ループの切り替え</td></tr>
+						<tr><td><kbd>Esc</kbd></td><td>停止。入力や、マウスでの移動の取りやめ</td></tr>
+						<tr><td><kbd>C</kbd></td><td>「現在の音」と「編集前の音」の切り替え</td></tr>
+						<tr><td><kbd>←</kbd>、<kbd>→</kbd></td><td>時刻の順に、隣の区間を選ぶ</td></tr>
+						<tr><td><kbd>Insert</kbd>、<kbd>Ctrl</kbd>＋<kbd>D</kbd>、<kbd>Delete</kbd></td><td>区間の追加、複製、削除</td></tr>
+						<tr><td><kbd>Ctrl</kbd>＋<kbd>A</kbd>、<kbd>Ctrl</kbd>＋クリック</td><td>すべての区間を選択、選択に加える・外す</td></tr>
+						<tr><td><kbd>Ctrl</kbd>＋<kbd>Z</kbd>、<kbd>Y</kbd></td><td>元に戻す、やり直し</td></tr>
+						<tr><td><kbd>Ctrl</kbd>＋<kbd>N</kbd>、<kbd>O</kbd>、<kbd>S</kbd></td><td>新規、開く、保存</td></tr>
+						<tr><td><kbd>Ctrl</kbd>＋<kbd>Shift</kbd>＋<kbd>S</kbd></td><td>別名で保存</td></tr>
+						<tr><td><kbd>Ctrl</kbd>＋<kbd>F</kbd></td><td>音色の書き出し</td></tr>
+						<tr><td><kbd>Ctrl</kbd>＋<kbd>E</kbd></td><td>音声の書き出し</td></tr>
+						<tr><td>ホイール、<kbd>Ctrl</kbd>＋<kbd>-</kbd>、<kbd>+</kbd></td><td>時間軸の縮小（上）、拡大（下）</td></tr>
+						<tr><td><kbd>Ctrl</kbd>＋<kbd>0</kbd></td><td>時間軸に全体を表示</td></tr>
+					</tbody>
+				</table>
+			</div>
+		</main>
+	</div>
+</body>
+</html>

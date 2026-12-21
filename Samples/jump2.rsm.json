@@ -1,0 +1,47 @@
+{
+	"format": "retro_sound_master",
+	"version": 1,
+	"memo": "ジャンプ音。矩形波が滑らかに上がる",
+	"tones": {
+		"lead": {
+			"source": "psg",
+			"duty": 50,
+			"envelope": {
+				"release": 0.03
+			}
+		}
+	},
+	"channels": [
+		{
+			"id": "c1",
+			"segments": [
+				{
+					"id": "s1",
+					"start": 0,
+					"length": 0.25,
+					"tone": "lead",
+					"pitch": {
+						"points": [
+							[ 0, "A3" ],
+							[ 0.04, "E4" ],
+							[ 0.25, "A5" ]
+						]
+					},
+					"duty": {
+						"points": [
+							[ 0, 50 ],
+							[ 0.25, 12.5 ]
+						]
+					},
+					"volume": {
+						"points": [
+							[ 0, 0.85 ],
+							[ 0.18, 0.8 ],
+							[ 0.25, 0.5 ]
+						]
+					}
+				}
+			]
+		}
+	]
+}

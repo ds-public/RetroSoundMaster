@@ -1,0 +1,45 @@
+{
+	"format": "retro_sound_master",
+	"version": 1,
+	"memo": "3つのオペレーターを通るフィードバック",
+	"tones": {
+		"a": {
+			"source": "dx7",
+			"algorithm": 4,
+			"feedback": 0.4,
+			"operators": [
+				{},
+				{
+					"level": 0.3
+				},
+				{
+					"level": 0.3
+				},
+				{
+					"level": 0.6
+				},
+				{
+					"level": 0.35,
+					"ratio": 2
+				},
+				{
+					"level": 0.35
+				}
+			]
+		}
+	},
+	"channels": [
+		{
+			"id": "c1",
+			"segments": [
+				{
+					"id": "s1",
+					"start": 0,
+					"length": 0.25,
+					"pitch": "A4",
+					"tone": "a"
+				}
+			]
+		}
+	]
+}

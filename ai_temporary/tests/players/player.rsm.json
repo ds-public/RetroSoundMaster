@@ -1,0 +1,27 @@
+{
+	"format": "retro_sound_master",
+	"version": 1,
+	"memo": "再生の確認用。ラの音、1オクターブ上のラの音、消えていくノイズの順に鳴る",
+	"volume": 0.6,
+	"tones": {
+		"square": { "source": "psg" },
+		"noise": { "source": "psg", "square_volume": 0, "noise_volume": 1 }
+	},
+	"channels": [
+		{
+			"id": "c1",
+			"segments": [
+				{ "id": "low", "start": 0, "length": 0.4, "tone": "square", "pitch": "A4" },
+				{ "id": "high", "start": 0.4, "length": 0.4, "tone": "square", "pitch": "A5" },
+				{
+					"id": "noise",
+					"start": 0.8,
+					"length": 0.4,
+					"tone": "noise",
+					"pitch": "A4",
+					"volume": { "points": [ [ 0, 1 ], [ 0.4, 0 ] ] }
+				}
+			]
+		}
+	]
+}

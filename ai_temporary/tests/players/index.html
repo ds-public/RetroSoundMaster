@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>ブラウザでの再生の確認</title>
+	<style>
+		:root { color-scheme: light dark; }
+		body { font-family: system-ui, sans-serif; line-height: 1.7; max-width: 44rem; margin: 0 auto; padding: 1.5rem 1rem; }
+		table { width: 100%; border-collapse: collapse; }
+		td, th { padding: .5rem; border-bottom: 1px solid #8886; text-align: left; }
+		button { font: inherit; padding: .3rem .8rem; }
+	</style>
+</head>
+<body>
+	<h1>ブラウザでの再生の確認</h1>
+	<p>「ラ」、1オクターブ上の「ラ」、消えていくノイズの順に鳴ります。4つとも同じ音に聞こえれば合格です。</p>
+	<table>
+		<thead><tr><th>ファイル</th><th>自動の確認</th><th>試聴</th></tr></thead>
+		<tbody id="results"></tbody>
+	</table>
+	<p id="summary">確認中…</p>
+	<script>
+		const AUTOMATIC = location.search === "?automatic" ;
+		const DURATION = 1.2 ;
+		// 音程を確かめる範囲（秒）と、そこで鳴る周波数
+		const PITCHES = [ [ 0.1, 0.35, 440 ], [ 0.5, 0.75, 880 ] ] ;
+		const FILES = [ "wav-22050.wav", "wav-44100.wav", "wav-48000.wav", "ogg-44100.ogg" ] ;
+
+		// 正負が入れ替わる回数から周波数を求める
+		function measurePitch( samples, rate, start, end )
+		{
+			const rising = [] ;
+			for( let i = Math.round( start * rate ) ; i < Math.round( end * rate ) ; i ++ )
+			{
+				if( samples[ i ] < 0 && samples[ i + 1 ] >= 0 )
+				{
+					rising.push( i ) ;
+				}
+			}
+			return ( rising.length - 1 ) * rate / ( rising[ rising.length - 1 ] - rising[ 0 ] ) ;
+		}
+
+		// 効果音として使う Web Audio API での読み込みを確かめる
+		async function checkBuffer( url )
+		{
+			const response = await fetch( url ) ;
+			const context = new OfflineAudioContext( 1, 1, 44100 ) ;
+			const buffer = await context.decodeAudioData( await response.arrayBuffer() ) ;
+			const problems = [] ;
+			if( Math.abs( buffer.duration - DURATION ) > 0.01 )
+			{
+				problems.push( `長さが ${ buffer.duration.toFixed( 4 ) } 秒` ) ;
+			}
+			for( const [ start, end, expected ] of PITCHES )
+			{
+				const measured = measurePitch( buffer.getChannelData( 0 ), buffer.sampleRate, start, end ) ;
+				if( !( Math.abs( 1200 * Math.log2( measured / expected ) ) <= 10 ) )
+				{
+					problems.push( `${ expected } Hz のはずが ${ measured.toFixed( 1 ) } Hz` ) ;
+				}
+			}
+			return problems ;
+		}
+
+		// audio 要素で、最後まで再生できることを確かめる。
+		// Chromium は、読み込み直後の Ogg の duration を短く見積もるため、再生後の位置で調べる
+		function checkElement( url )
+		{
+			return new Promise( ( resolve ) =>
+			{
+				const audio = new Audio( url ) ;
+				const timer = setTimeout( () => finish( [ "audio 要素での再生が終わらない" ] ), 10000 ) ;
+				function finish( problems )
+				{
+					clearTimeout( timer ) ;
+					resolve( problems ) ;
+				}
+
+				audio.addEventListener( "error", () => finish( [ "audio 要素で読み込めない" ] ) ) ;
+				audio.addEventListener( "ended", () =>
+				{
+					const valid = Math.abs( audio.currentTime - DURATION ) <= 0.02 ;
+					finish( valid ? [] : [ `audio 要素での長さが ${ audio.currentTime } 秒` ] ) ;
+				} ) ;
+				audio.muted = true ;
+				audio.play().catch( ( error ) =>
+				{
+					// 手で開いた場合、操作する前の再生は断られる。ボタンから耳で確かめるため、問題とはしない
+					const blocked = error.name === "NotAllowedError" && !AUTOMATIC ;
+					finish( blocked ? [] : [ `audio 要素で再生できない: ${ error }` ] ) ;
+				} ) ;
+			} ) ;
+		}
+
+		async function checkFile( name )
+		{
+			const audio = new Audio( `sounds/${ name }` ) ;
+			const row = document.getElementById( "results" ).insertRow() ;
+			const button = document.createElement( "button" ) ;
+			button.textContent = "再生" ;
+			button.addEventListener( "click", () =>
+			{
+				audio.currentTime = 0 ;
+				audio.play() ;
+			} ) ;
+			row.insertCell().textContent = name ;
+			const result = row.insertCell() ;
+			row.insertCell().append( button ) ;
+
+			let problems = await checkElement( audio.src ) ;
+			try
+			{
+				problems = problems.concat( await checkBuffer( audio.src ) ) ;
+			}
+			catch( error )
+			{
+				problems.push( `読み込めない: ${ error }` ) ;
+			}
+			result.textContent = problems.join( "、" ) || "合格" ;
+			return problems.map( ( problem ) => `${ name }: ${ problem }` ) ;
+		}
+
+		async function main()
+		{
+			let problems = [] ;
+			for( const name of FILES )
+			{
+				problems = problems.concat( await checkFile( name ) ) ;
+			}
+			document.getElementById( "summary" ).textContent = problems.length ? "問題があります" : "すべて合格" ;
+			// 自動で確かめる場合に、起動したスクリプトへ結果を返す
+			await fetch( "result", {
+				method: "POST",
+				body: JSON.stringify( { browser: navigator.userAgent, problems: problems } )
+			} ) ;
+		}
+
+		main() ;
+	</script>
+</body>
+</html>
