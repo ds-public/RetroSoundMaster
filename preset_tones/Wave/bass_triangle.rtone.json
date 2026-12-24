@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "bass_triangle",
+	"version": 2,
+	"name": "三角波ベース",
+	"memo": "低音。階段状の三角波",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

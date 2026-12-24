@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "lead_pulse",
+	"version": 2,
+	"name": "矩形波リード（細め）",
+	"memo": "主旋律。明るく細めの矩形波",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

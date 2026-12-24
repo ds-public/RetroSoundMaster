@@ -250,8 +250,8 @@ class _Editor:
 
     def set_value(self, path: str, value: Any) -> None:
         target, name = self._locate(path)
-        if target is self._settings and name not in ("memo", "duration", "volume"):
-            known = ["memo", "duration", "volume"]
+        if target is self._settings and name not in ("name", "memo", "duration", "volume"):
+            known = ["name", "memo", "duration", "volume"]
             raise _unknown_name(name, known, path)
         if path.startswith("tones.") and path.count(".") == 2 and name == "source":
             self.change_source(path.split(".")[1], value)
@@ -265,7 +265,7 @@ class _Editor:
         if isinstance(target, list):
             target[name] = {}
             return
-        if name not in target and name != "memo":
+        if name not in target and name not in ("name", "memo"):
             # 書かれていない項目は何もしなくてよいが、誤った項目名は伝える
             find(self.finish(), path)
         target.pop(name, None)
@@ -427,7 +427,7 @@ class _Editor:
             raise _error("not_available_for_source", message, value=tone)
 
 
-_SHARED_FIELDS = ("volume", "vibrato", "tremolo", "memo")
+_SHARED_FIELDS = ("volume", "vibrato", "tremolo", "name", "memo")
 
 
 def _objects(value: Any) -> list[dict[str, Any]]:
@@ -462,7 +462,7 @@ def _operation(
 
 _SEGMENT_ID = Parameter("発音区間の識別子")
 _CHANNEL_ID = Parameter("チャンネルの識別子")
-_TONE_NAME = Parameter("音色名")
+_TONE_NAME = Parameter("音色 ID")
 
 OPERATIONS: dict[str, Operation] = {
     "set": _operation(
@@ -507,15 +507,15 @@ OPERATIONS: dict[str, Operation] = {
     "copy_tone": _operation(
         "音色を複製する",
         _Editor.copy_tone,
-        from_=Parameter("元の音色名"),
-        to=Parameter("新しい音色名"),
+        from_=Parameter("元の音色 ID"),
+        to=Parameter("新しい音色 ID"),
         segments=Parameter("複製した音色に切り替える発音区間の識別子", list, ()),
     ),
     "rename_tone": _operation(
-        "音色名を変え、参照も更新する",
+        "音色 ID を変え、参照も更新する。表示用の名前は、set で name を変える",
         _Editor.rename_tone,
-        from_=Parameter("元の音色名"),
-        to=Parameter("新しい音色名"),
+        from_=Parameter("元の音色 ID"),
+        to=Parameter("新しい音色 ID"),
     ),
     "remove_tone": _operation("使われていない音色を削除する", _Editor.remove_tone, name=_TONE_NAME),
     "change_source": _operation(

@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "bass_pulse",
+	"version": 2,
+	"name": "矩形波ベース",
+	"memo": "低音。倍音の多い矩形波",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

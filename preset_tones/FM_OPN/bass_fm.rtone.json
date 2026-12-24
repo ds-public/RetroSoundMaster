@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "bass_fm",
+	"version": 2,
+	"name": "FM ベース",
+	"memo": "低音。芯のある FM",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

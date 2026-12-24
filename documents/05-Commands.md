@@ -14,8 +14,8 @@
 | `rsm check <編集ファイル>` | 保存せずに妥当性を調べる | |
 | `rsm analyze <編集ファイル>` | 合成結果の特徴を数値で返す | `--channel <ID>`、`--sections <数>`、`--interval <秒>` |
 | `rsm render <編集ファイル>` | 音声を書き出す | `--output <音声ファイル>`、`--rate <Hz>`、`--quality <0〜10>` |
-| `rsm import-sample <編集ファイル>` | PCM の素材を取り込む | `--tone <音色名>`、`--input <WAV>`、`--replace-source`、`--from <秒>`、`--to <秒>`、`--output <保存先>` |
-| `rsm export-tone <編集ファイル>` | RetroMusicMaster 向け JSON を書き出す | `--tone <音色名>`、`--output <JSON>` |
+| `rsm import-sample <編集ファイル>` | PCM の素材を取り込む | `--tone <音色 ID>`、`--input <WAV>`、`--replace-source`、`--from <秒>`、`--to <秒>`、`--output <保存先>` |
+| `rsm export-tone <編集ファイル>` | RetroMusicMaster 向け JSON を書き出す | `--tone <音色 ID>`、`--output <JSON>` |
 | `rsm info [<対象>]` | 項目、範囲、初期値、接続方法、ひな型の一覧を返す | 対象は音源名など |
 | `rsm gui [<編集ファイル>]` | GUI を起動する | |
 | `rsm work begin\|note\|end` | AI の作業中に、GUI の操作を止める。詳細は [作業状態](#作業状態) | `<内容>`（`begin`、`note` で必須） |
@@ -80,7 +80,7 @@ AI の作業中は、GUI を暗くして人間の操作を止める。画面の�
 
 - オペレーターと倍音は1から数える。
 - 変化曲線は、曲線全体を1つの値として置き換える。
-- 効果音全体では `memo`、`duration`、`volume` だけを指定できる。音色、チャンネル、発音区間を丸ごと追加・削除する場合は、操作ファイルを使う。
+- 効果音全体では `name`、`memo`、`duration`、`volume` だけを指定できる。音色の名前と説明は、`tones.bell.name` と `tones.bell.memo` で変える。音色、チャンネル、発音区間を丸ごと追加・削除する場合は、操作ファイルを使う。
 
 ### `--set` による変更
 
@@ -115,7 +115,7 @@ rsm edit pickup.rsm.json --set s2.volume=0.5 --set s2.pitch=G6
 | `remove` | チャンネルまたは発音区間を削除する | `id` |
 | `add_tone` | 音色を追加する | `name`、`tone` |
 | `copy_tone` | 音色を複製する | `from`、`to`、`segments`（複製した音色に切り替える区間。省略可） |
-| `rename_tone` | 音色名を変え、参照も更新する | `from`、`to` |
+| `rename_tone` | 音色 ID を変え、参照も更新する。表示用の名前は `set` で `name` を変える | `from`、`to` |
 | `remove_tone` | 音色を削除する。参照する区間がある場合はエラーとする | `name` |
 | `change_source` | 音色の音源を切り替える。`pcm` への切り替えはエラーとし、`import-sample` の使用を案内する | `tone`、`source` |
 | `apply_template` | ひな型を適用する | `tone`、`template` |
@@ -207,7 +207,7 @@ rsm edit pickup.rsm.json --set s2.volume=0.5 --set s2.pitch=G6
 | `out_of_range` | 範囲外の値や個数、選択肢にない値、使えない名前、順番の誤り。長さの指定がなく、余韻を含めて30秒を超える場合も含む | 1 |
 | `not_available_for_source` | その音源では使えない項目 | 1 |
 | `unknown_reference` | 存在しない音色や ID | 1 |
-| `duplicate_id` | ID または音色名の重複 | 1 |
+| `duplicate_id` | ID の重複 | 1 |
 | `segment_overlap` | 同じチャンネル内の発音区間の重複 | 1 |
 | `tone_in_use` | 使用中の音色の削除 | 1 |
 | `invalid_audio` | 取り込む WAV が対応していない形式、または壊れている | 1 |

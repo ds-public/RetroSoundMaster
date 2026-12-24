@@ -61,6 +61,7 @@ $inputs = foreach( $tone in $tones ) { & "$rsm\rsm.bat" export-tone "$song.rsm.j
 - 値を直さない場合も `--set` か `--operations` が必要になる。そのまま使うときは、ファイルを複製する。
 - `--revision` には、直前の `rmm` の結果にある `revision` を渡す。
 - 音色 ID は、書き出したファイル名（`lead_pulse` など）になる。
+- 画面に示す名前と説明は、音色の `name` と `memo` で決まる。新しく作った音色や役割を変えた音色には、`--set tones.lead_pulse.name=主旋律 --set tones.lead_pulse.memo=明るい矩形波` のように日本語で付ける。
 - 登録すると、曲のフォルダの `tones` に音色が複製される。`build` に書き出したファイルは残さなくてよい。
 - `曲名.rsm.json` は音色の編集元になるため、曲と一緒に残す。
 
@@ -80,7 +81,7 @@ $inputs = foreach( $tone in $tones ) { & "$rsm\rsm.bat" export-tone "$song.rsm.j
 
 音量は、`rmm import-tone` が返す `level_db`（C4 を最大の強さで鳴らした値）である。
 
-| 音色名 | 音源 | 用途と特徴 | 音量（dB） |
+| 音色 ID | 音源 | 用途と特徴 | 音量（dB） |
 | --- | --- | --- | --- |
 | `lead_pulse` | `psg` | 主旋律。明るく細めの矩形波 | -11.7 |
 | `lead_square` | `psg` | 主旋律。丸く太い矩形波 | -5.9 |

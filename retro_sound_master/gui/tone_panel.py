@@ -116,6 +116,11 @@ class TonePanel(Panel):
             return
         source = self._tone["source"]
         form.addRow("", self.label(self._usage_text))
+        self.name(
+            form,
+            lambda: f"tones.{self._name}.name",
+            lambda: self.state.written_tone(self._name).get("name", ""),
+        )
         form.addRow(
             "音源",
             self.selector(
@@ -208,7 +213,7 @@ class TonePanel(Panel):
     # 音色の管理
 
     def _tone_options(self) -> list[tuple[str, str]]:
-        return [(name, name) for name in self.state.settings["tones"]]
+        return [(name, self.state.label(name)) for name in self.state.settings["tones"]]
 
     def _usage_text(self) -> str:
         count = self.state.usage(self._name)
@@ -225,7 +230,7 @@ class TonePanel(Panel):
         menu = QMenu(button)
         menu.addAction("追加…", self._add_tone)
         menu.addAction("複製…", self._copy_tone)
-        menu.addAction("改名…", self._rename_tone)
+        menu.addAction("ID を変更…", self._rename_tone)
         remove = menu.addAction("削除", self._remove_tone)
         menu.aboutToShow.connect(
             lambda: remove.setEnabled(bool(self._name) and not self.state.usage(self._name))
@@ -235,7 +240,7 @@ class TonePanel(Panel):
 
     def _ask_name(self, title: str, name: str) -> str | None:
         entry, accepted = QInputDialog.getText(
-            self, title, "音色の名前", QLineEdit.EchoMode.Normal, name
+            self, title, "音色 ID（コマンドと区間の割り当てに使う名前）", QLineEdit.EchoMode.Normal, name
         )
         return entry.strip() if accepted and entry.strip() else None
 
@@ -254,9 +259,9 @@ class TonePanel(Panel):
 
     def _rename_tone(self) -> None:
         source = self._name
-        name = self._ask_name("音色の改名", source)
+        name = self._ask_name("音色 ID の変更", source)
         if name and self.state.apply(
-            [{"op": "rename_tone", "from": source, "to": name}], "音色の改名"
+            [{"op": "rename_tone", "from": source, "to": name}], "音色 ID の変更"
         ):
             self.state.show_tone(name)
 

@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "lead_fm",
+	"version": 2,
+	"name": "FM リード",
+	"memo": "主旋律。張りのある FM",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

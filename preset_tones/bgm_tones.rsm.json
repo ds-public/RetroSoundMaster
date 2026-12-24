@@ -1,6 +1,6 @@
 {
 	"format": "retro_sound_master",
-	"version": 1,
+	"version": 2,
 	"duration": 23,
 	"memo": "BGM 用の音色のひな型。区間は音色の確認用で、1秒ごとに1音色ずつ鳴らす",
 	"tones": {
@@ -18,7 +18,8 @@
 				"depth": 0.12,
 				"delay": 0.25
 			},
-			"memo": "主旋律。明るく細めの矩形波"
+			"memo": "主旋律。明るく細めの矩形波",
+			"name": "矩形波リード（細め）"
 		},
 		"lead_square": {
 			"source": "psg",
@@ -34,7 +35,8 @@
 				"depth": 0.15,
 				"delay": 0.3
 			},
-			"memo": "主旋律。丸く太い矩形波"
+			"memo": "主旋律。丸く太い矩形波",
+			"name": "矩形波リード（太め）"
 		},
 		"arp_pulse": {
 			"source": "psg",
@@ -45,7 +47,8 @@
 				"sustain": 0.4,
 				"release": 0.12
 			},
-			"memo": "分散和音、副旋律。細く短い"
+			"memo": "分散和音、副旋律。細く短い",
+			"name": "分散和音"
 		},
 		"pluck_square": {
 			"source": "psg",
@@ -56,7 +59,8 @@
 				"sustain": 0,
 				"release": 0.15
 			},
-			"memo": "減衰する撥弦風"
+			"memo": "減衰する撥弦風。ハープ、ピチカート",
+			"name": "撥弦"
 		},
 		"lead_fm": {
 			"source": "opn",
@@ -110,7 +114,8 @@
 				"depth": 0.12,
 				"delay": 0.3
 			},
-			"memo": "主旋律。張りのある FM"
+			"memo": "主旋律。張りのある FM",
+			"name": "FM リード"
 		},
 		"brass_fm": {
 			"source": "opn",
@@ -159,7 +164,8 @@
 					}
 				}
 			],
-			"memo": "金管風。遅れて明るくなる"
+			"memo": "金管風。遅れて明るくなる",
+			"name": "FM ブラス"
 		},
 		"flute": {
 			"source": "additive",
@@ -186,7 +192,8 @@
 					"level": 0.03
 				}
 			],
-			"memo": "笛風。柔らかい主旋律"
+			"memo": "笛風。柔らかい主旋律",
+			"name": "フルート"
 		},
 		"pad_soft": {
 			"source": "wavetable",
@@ -196,7 +203,8 @@
 				"sustain": 0.7,
 				"release": 0.35
 			},
-			"memo": "和音の持続音。丸い"
+			"memo": "和音の持続音。丸い",
+			"name": "やわらかいパッド"
 		},
 		"strings_fm": {
 			"source": "opl2",
@@ -228,7 +236,8 @@
 				"depth": 0.12,
 				"delay": 0.3
 			},
-			"memo": "弦風の持続音。和音、対旋律"
+			"memo": "弦風の持続音。和音、対旋律",
+			"name": "FM ストリングス"
 		},
 		"organ": {
 			"source": "additive",
@@ -258,7 +267,8 @@
 					"level": 0.18
 				}
 			],
-			"memo": "オルガン風の和音"
+			"memo": "オルガン風の和音",
+			"name": "オルガン"
 		},
 		"epiano": {
 			"source": "dx7",
@@ -315,7 +325,8 @@
 					}
 				}
 			],
-			"memo": "電子ピアノ風の和音"
+			"memo": "電子ピアノ風の和音",
+			"name": "エレクトリックピアノ"
 		},
 		"bell": {
 			"source": "opl2",
@@ -341,7 +352,8 @@
 					}
 				}
 			],
-			"memo": "鐘。余韻が長い"
+			"memo": "鐘。余韻が長い",
+			"name": "ベル"
 		},
 		"marimba": {
 			"source": "opl2",
@@ -367,7 +379,8 @@
 					}
 				}
 			],
-			"memo": "木琴風。短く減衰する"
+			"memo": "木琴風。短く減衰する",
+			"name": "マリンバ"
 		},
 		"guitar_dist": {
 			"source": "opl3",
@@ -396,7 +409,8 @@
 					}
 				}
 			],
-			"memo": "歪んだギター風。単音か5度"
+			"memo": "歪んだギター風。単音か5度で使う",
+			"name": "ディストーションギター"
 		},
 		"bass_fm": {
 			"source": "opn",
@@ -445,7 +459,8 @@
 					}
 				}
 			],
-			"memo": "低音。芯のある FM"
+			"memo": "低音。芯のある FM",
+			"name": "FM ベース"
 		},
 		"bass_triangle": {
 			"source": "wavetable",
@@ -456,7 +471,8 @@
 				"sustain": 1,
 				"release": 0.02
 			},
-			"memo": "低音。家庭用ゲーム機風の階段状の三角波"
+			"memo": "低音。階段状の三角波",
+			"name": "三角波ベース"
 		},
 		"bass_pulse": {
 			"source": "psg",
@@ -467,7 +483,8 @@
 				"sustain": 0.6,
 				"release": 0.04
 			},
-			"memo": "低音。ブリブリした矩形波"
+			"memo": "低音。倍音の多い矩形波",
+			"name": "矩形波ベース"
 		},
 		"kick": {
 			"source": "opl2",
@@ -493,7 +510,8 @@
 					}
 				}
 			],
-			"memo": "バスドラム"
+			"memo": "バスドラム。A1 前後で鳴らす",
+			"name": "バスドラム"
 		},
 		"tom": {
 			"source": "opl2",
@@ -519,7 +537,8 @@
 					}
 				}
 			],
-			"memo": "タム。音高を変えて並べる"
+			"memo": "タム。A2 前後で、音高を変えて並べる",
+			"name": "タム"
 		},
 		"snare": {
 			"source": "psg",
@@ -532,7 +551,8 @@
 				"sustain": 0,
 				"release": 0.08
 			},
-			"memo": "スネア。胴鳴りを少し含む"
+			"memo": "スネア。G3 前後で鳴らす",
+			"name": "スネア"
 		},
 		"hat_closed": {
 			"source": "psg",
@@ -545,7 +565,8 @@
 				"sustain": 0,
 				"release": 0.02
 			},
-			"memo": "閉じたハイハット。音高なし"
+			"memo": "閉じたハイハット。音高なし",
+			"name": "クローズハイハット"
 		},
 		"hat_open": {
 			"source": "psg",
@@ -558,7 +579,8 @@
 				"sustain": 0,
 				"release": 0.2
 			},
-			"memo": "開いたハイハット。音高なし"
+			"memo": "開いたハイハット。音高なし",
+			"name": "オープンハイハット"
 		},
 		"crash": {
 			"source": "psg",
@@ -571,7 +593,8 @@
 				"sustain": 0,
 				"release": 0.8
 			},
-			"memo": "クラッシュシンバル。音高なし"
+			"memo": "クラッシュシンバル。音高なし",
+			"name": "クラッシュシンバル"
 		}
 	},
 	"channels": [

@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "brass_fm",
+	"version": 2,
+	"name": "FM ブラス",
+	"memo": "金管風。遅れて明るくなる",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

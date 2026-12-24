@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "tom",
+	"version": 2,
+	"name": "タム",
+	"memo": "タム。A2 前後で、音高を変えて並べる",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

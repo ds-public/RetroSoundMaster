@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "guitar_dist",
+	"version": 2,
+	"name": "ディストーションギター",
+	"memo": "歪んだギター風。単音か5度で使う",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

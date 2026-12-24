@@ -91,15 +91,18 @@ VALID = {
     ),
     "pcm": PCM,
 }
+VALID["版2"] = {**VALID["psg"], "version": 2, "name": "ver.2 の音", "memo": "1行目\n2行目"}
 
 # 名前: (元の例, 変更する場所, 値)。値が ... の場合は項目を削除する
 INVALID = {
     "未知の項目": ("psg", ["tone", "dutty"], 1),
     "省略": ("psg", ["tone", "duty"], ...),
     "範囲外": ("psg", ["tone", "duty"], 120),
-    "新しい版": ("psg", ["version"], 2),
+    "版1のメモ": ("psg", ["memo"], "説明"),
+    "版2でメモがない": ("psg", ["version"], 2),
+    "新しい版": ("psg", ["version"], 3),
     "基準の違い": ("psg", ["reference", "frequency"], 442),
-    "使えない名前": ("psg", ["name"], "a.b"),
+    "使えない名前": ("psg", ["name"], "a\nb"),
     "PSG の音高が不明": ("psg", ["pitch_mode"], "unknown"),
     "PCM に音階がない": ("pcm", ["pitch_mode"], "unpitched"),
     "PCM の root_pitch": ("pcm", ["tone", "root_pitch"], "A3"),

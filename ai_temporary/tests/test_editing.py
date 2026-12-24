@@ -78,7 +78,9 @@ def test_only_specified_value_changes():
     [
         ("volume", 0.7, 0.5),
         ("duration", 0.5, 1),
+        ("name", None, "取得音"),
         ("memo", None, "メモ"),
+        ("tones.lead.name", None, "主旋律"),
         ("c2.volume", 1, 0.5),
         ("tones.lead.duty", 25, 50),
         ("tones.lead.envelope.release", 0, 0.2),

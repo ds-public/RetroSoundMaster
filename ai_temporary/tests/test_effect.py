@@ -71,7 +71,7 @@ def test_invalid_note(note):
 def test_example_in_document():
     text = (ROOT / "documents/04-EditFormat.md").read_text("utf-8")
     examples = [json.loads(item) for item in re.findall(r"```json\n(\{.*?)```", text, re.S)]
-    settings = next(item for item in examples if item.get("memo") == "アイテム取得音")
+    settings = next(item for item in examples if item.get("name") == "取得音")
     assert validate(settings) == settings
     assert effect_duration(settings) == 0.48
 
@@ -131,10 +131,18 @@ INVALID = {
              "out_of_range", f"{PLACE}.volume.repeat"),
     "つなぎ方": ([*SEGMENT, "volume"], {"points": [[0, 1, "curve"]]}, "out_of_range",
              f"{PLACE}.volume.points.1"),
-    "新しい版": (["version"], 2, "unsupported_version", "version"),
+    "新しい版": (["version"], 3, "unsupported_version", "version"),
     "多すぎるチャンネル": (["channels"], [{"segments": []}] * 9, "out_of_range", "channels"),
-    "音色名": (["tones", "b.c"], {"source": "psg"}, "out_of_range", "tones"),
+    "音色 ID": (["tones", "b.c"], {"source": "psg"}, "out_of_range", "tones"),
+    "空の名前": (["name"], " ", "out_of_range", "name"),
+    "名前の改行": (["tones", "a", "name"], "a\nb", "out_of_range", "tones.a.name"),
+    "数値の名前": (["tones", "a", "name"], 1, "invalid_type", "tones.a.name"),
 }
+
+
+def test_old_version_is_converted():
+    settings = validate({"format": "retro_sound_master", "version": 1, "tones": {}, "channels": []})
+    assert settings["version"] == 2 and "name" not in settings
 
 
 @pytest.mark.parametrize("name", INVALID)

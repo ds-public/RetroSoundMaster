@@ -89,7 +89,7 @@ BGM やジングルの音色を毎回最初から作らずに済むよう、`pre
 | `preset_tones/Additional/` | `additive` |
 | `preset_tones/PCM/` | `pcm` |
 
-- 音色は `{音色名}.rtone.json` とし、`rsm export-tone` で書き出す。音色名はフォルダをまたいで重複させない。
+- 音色は `{音色 ID}.rtone.json` とし、`rsm export-tone` で書き出す。音色 ID はフォルダをまたいで重複させない。
 - 作曲では、`RetroMusicMaster/preset_tones`、`RetroSoundMaster/preset_tones` の順に索引を検索する。使える音色があれば、新しく作らずに使う。
 - 使う音色は曲フォルダ内の `tones/` にコピーする。コピーは `rmm import-tone` が登録と同時に行う。プリセットの元ファイルは、曲に合わせて書き換えない。
 - 音色を追加、変更、削除したら、索引も同時に更新する。
@@ -98,7 +98,8 @@ BGM やジングルの音色を毎回最初から作らずに済むよう、`pre
 
 | 項目 | 内容 |
 | --- | --- |
-| `name` | 音色名。ファイル名と `.rtone.json` の `name` に揃える |
+| `name` | 音色 ID。ファイル名と、編集ファイルの `tones` のキーに揃える |
+| `label` | 表示用の名前。日本語で書き、`.rtone.json` と編集ファイルの `name` に揃える |
 | `file` | `preset_tones/` からの相対パス |
 | `source` | 音源の種類 |
 | `category` | 役割。`lead`、`arpeggio`、`pluck`、`brass`、`strings`、`pad`、`keyboard`、`bell`、`mallet`、`guitar`、`bass`、`drum`。合うものがなければ加える |
@@ -106,7 +107,7 @@ BGM やジングルの音色を毎回最初から作らずに済むよう、`pre
 | `tags` | 検索用の語。楽器、音の特徴、合う場面 |
 | `pitch_mode` | 音色 JSON の `pitch_mode` |
 | `level_db` | `rmm import-tone` が返す音量 |
-| `edit_source` | 同じ音色名を含む編集ファイル。プロジェクト直下からの相対パス。なければ `null` |
+| `edit_source` | 同じ音色 ID を含む編集ファイル。プロジェクト直下からの相対パス。なければ `null` |
 
 ## BGM 用の音色作成
 

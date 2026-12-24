@@ -27,7 +27,7 @@ from PySide6.QtWidgets import (
 )
 from retro_synth import release_time
 
-from retro_sound_master.effect.document import VOLUME
+from retro_sound_master.effect.document import VOLUME, tone_label
 from retro_sound_master.gui import text
 from retro_sound_master.gui.arrange import (
     Placement,
@@ -257,7 +257,7 @@ class _Canvas(QWidget):
             segment = self.segment_at(event.pos())
             if segment:
                 tip = (
-                    f"{segment['id']}　音色: {segment['tone']}\n"
+                    f"{segment['id']}　音色: {self._state.label(segment['tone'])}\n"
                     f"開始 {text.milliseconds(segment['start'])}、"
                     f"長さ {text.milliseconds(segment['length'])}\n"
                     f"音程 {text.segment_value('pitch', segment['pitch'])}"
@@ -375,8 +375,9 @@ class _Canvas(QWidget):
             flags = Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
             metrics = painter.fontMetrics()
             pitch = text.short_pitch(segment["pitch"])
+            name = tone_label(self._state.settings, segment["tone"])
             for part, line in (
-                (inside.adjusted(3, 0, 0, -inside.height() / 2), segment["tone"]),
+                (inside.adjusted(3, 0, 0, -inside.height() / 2), name),
                 (inside.adjusted(3, inside.height() / 2, 0, 0), pitch),
             ):
                 shown = metrics.elidedText(

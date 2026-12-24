@@ -57,6 +57,7 @@ from retro_sound_master.gui.editors import (
     InvalidValue,
     ValueEditor,
     ask_memo,
+    ask_name,
     number_editor,
     parse_number,
     plain,
@@ -253,6 +254,7 @@ class MainWindow(QMainWindow):
         )
         menu.addSeparator()
         add(menu, "全体の長さ…", self._edit_duration)
+        add(menu, "名前…", self._edit_name)
         add(menu, "メモ…", self._edit_memo)
         menu.addSeparator()
         add(menu, "終了", self.close)
@@ -832,7 +834,7 @@ class MainWindow(QMainWindow):
         # 音色名には、ファイル名に使えない文字も入る
         stem = re.sub(r'[<>:"/\\|?*]', "_", name)
         path = self._choose_destination(
-            f"音色「{name}」の書き出し",
+            f"音色「{self.state.label(name)}」の書き出し",
             self._folder("tone_folder") / f"{stem}{TONE_EXTENSION}",
             TONE_EXTENSION,
             "音色 JSON",
@@ -845,7 +847,7 @@ class MainWindow(QMainWindow):
         except IssueError as error:
             self.notify(error.issues[0].message, warning=True)
         else:
-            self.notify(f"音色「{name}」を {path.name} に書き出しました")
+            self.notify(f"音色「{self.state.label(name)}」を {path.name} に書き出しました")
 
     # 編集
 
@@ -902,6 +904,12 @@ class MainWindow(QMainWindow):
             self.state.set_value("duration", value, "全体の長さ")
         elif current is not None:
             self.state.apply([{"op": "unset", "path": "duration"}], "全体の長さ")
+
+    def _edit_name(self) -> None:
+        current = self.state.settings.get("name", "")
+        name = ask_name(self, "効果音の名前", current)
+        if name is not None and name != current:
+            self.state.set_name("name", name, "名前")
 
     def _edit_memo(self) -> None:
         memo = ask_memo(self, self.state.settings.get("memo", ""))

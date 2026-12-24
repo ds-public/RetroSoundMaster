@@ -62,6 +62,8 @@ rsm gui sounds\pickup.rsm.json
 | 点を増やす | 曲線の空いた場所をダブルクリックする |
 | 音程の動きを変える | 左下の「音程」を選び、点を動かす |
 | 音色を変える | 右下の「音色の設定」で値を入力し、Enter を押す |
+| 音色に名前と説明を付ける | 「音色の設定」の「名前」の「変更…」と、「メモ」の「編集…」を押す |
+| 効果音に名前と説明を付ける | 「ファイル」の「名前…」と「メモ…」を選ぶ |
 | 直す前の音と比べる | C で「編集前の音」と「現在の音」を切り替える。何も変えていなければ選べない |
 | 元に戻す、やり直す | Ctrl＋Z、Ctrl＋Y |
 | 保存する | Ctrl＋S |
@@ -104,7 +106,7 @@ rsm render sounds\pickup.rsm.json --output pickup.wav
 
 ## BGM 用に音色を書き出す
 
-RetroMusicMaster で使う音色は、画面の「ファイル」の「音色を書き出し」（Ctrl＋F）か、次のコマンドで JSON にする。ゲームには不要である。
+RetroMusicMaster で使う音色は、画面の「ファイル」の「音色を書き出し」（Ctrl＋F）か、次のコマンドで JSON にする。音色の名前とメモも一緒に書き出され、RetroMusicMaster の音色の一覧に示される。ゲームには不要である。
 
 ```powershell
 rsm export-tone sounds\pickup.rsm.json --tone lead --output lead

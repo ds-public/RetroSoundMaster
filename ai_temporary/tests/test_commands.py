@@ -14,7 +14,7 @@ from retro_sound_master.issues import SettingsError
 
 SETTINGS = {
     "format": "retro_sound_master",
-    "version": 1,
+    "version": 2,
     "memo": "試験",
     "tones": {"lead": {"source": "psg", "duty": 25}},
     "channels": [

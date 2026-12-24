@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "organ",
+	"version": 2,
+	"name": "オルガン",
+	"memo": "オルガン風の和音",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

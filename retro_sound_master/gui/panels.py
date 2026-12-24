@@ -27,6 +27,7 @@ from retro_sound_master.gui.editors import (
     Selector,
     ValueEditor,
     ask_memo,
+    ask_name,
     number_editor,
     parse_number,
     parse_pitch,
@@ -189,15 +190,29 @@ class Panel(QScrollArea):
         self.bind(lambda: box.setChecked(read()))
         return box
 
+    def name(self, form: QFormLayout, path: Callable[[], str], read: Callable[[], str]) -> None:
+        button = button_of("変更…", lambda: self._edit_name(path(), read()))
+        self._written(form, "名前", read, button)
+
     def memo(self, form: QFormLayout, path: Callable[[], str], read: Callable[[], str]) -> None:
         button = button_of("編集…", lambda: self._edit_memo(path(), read()))
+        self._written(form, "メモ", read, button)
+
+    def _written(
+        self, form: QFormLayout, title: str, read: Callable[[], str], button: QPushButton
+    ) -> None:
         shown = self.label(lambda: read() or "なし")
         line = QWidget()
         layout = QHBoxLayout(line)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(shown, 1)
         layout.addWidget(button, 0, Qt.AlignmentFlag.AlignTop)
-        form.addRow("メモ", line)
+        form.addRow(title, line)
+
+    def _edit_name(self, path: str, current: str) -> None:
+        name = ask_name(self, "音色の名前", current)
+        if name is not None and name != current:
+            self.state.set_name(path, name, "音色の名前")
 
     def _edit_memo(self, path: str, current: str) -> None:
         memo = ask_memo(self, current)
@@ -321,7 +336,7 @@ class SegmentPanel(Panel):
         return text.segment_value(name, value) if value is not None else ""
 
     def _tone_options(self) -> list[tuple[str, str]]:
-        return [(name, name) for name in self.state.settings["tones"]]
+        return [(name, self.state.label(name)) for name in self.state.settings["tones"]]
 
     # 編集
 

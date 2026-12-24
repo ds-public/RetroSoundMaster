@@ -202,6 +202,7 @@ def export_tone(options: Namespace) -> Outcome:
     result = {
         "file": str(path),
         "tone": options.tone,
+        "name": document["name"],
         "source": document["tone"]["source"],
         "pitch_mode": document["pitch_mode"],
         "saved": not options.dry_run,
@@ -286,7 +287,7 @@ def _parse_assignment(text: str) -> tuple[str, Any]:
     try:
         return path, parse_json(value.encode("utf-8"))
     except SettingsError as error:
-        if value.startswith(("{", "[")) and not path.endswith("memo"):
+        if value.startswith(("{", "[")) and not path.endswith(("name", "memo")):
             raise ArgumentError(
                 f"値を JSON として読めません: {value}。端末が引用符を取り除いた可能性が"
                 "あります。--operations でファイルから指定してください。"

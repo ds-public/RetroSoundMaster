@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "marimba",
+	"version": 2,
+	"name": "マリンバ",
+	"memo": "木琴風。短く減衰する",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

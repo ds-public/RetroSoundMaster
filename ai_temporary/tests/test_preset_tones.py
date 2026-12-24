@@ -31,9 +31,9 @@ def test_index_matches_tone(item):
     path = FOLDER / item["file"]
     document = json.loads(path.read_text(encoding="utf-8"))
     assert path.name == f"{item['name']}.rtone.json"
-    assert document["name"] == item["name"]
+    assert document["name"] == item["label"] and document["memo"]
     assert document["tone"]["source"] == item["source"] == SOURCES[path.parent.name]
     assert document["pitch_mode"] == item["pitch_mode"]
     if item["edit_source"]:
         source = json.loads((ROOT / item["edit_source"]).read_text(encoding="utf-8"))
-        assert item["name"] in source["tones"]
+        assert source["tones"][item["name"]]["name"] == item["label"]

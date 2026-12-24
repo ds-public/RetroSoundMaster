@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "arp_pulse",
+	"version": 2,
+	"name": "分散和音",
+	"memo": "分散和音、副旋律。細く短い",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

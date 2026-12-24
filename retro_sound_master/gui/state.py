@@ -8,7 +8,12 @@ from typing import Any
 
 from PySide6.QtCore import QObject, Signal
 
-from retro_sound_master.effect.document import Settings, new_settings, resolve_tones
+from retro_sound_master.effect.document import (
+    Settings,
+    new_settings,
+    resolve_tones,
+    tone_label,
+)
 from retro_sound_master.effect.editing import apply_operations
 from retro_sound_master.effect.view import compare, complete
 from retro_sound_master.gui.history import History, Snapshot
@@ -80,6 +85,18 @@ class State(QObject):
 
     def tone(self, name: str) -> dict[str, Any]:
         return self.complete["tones"][name]
+
+    def label(self, name: str) -> str:
+        """音色を選ぶ欄に示す文字列を返す。名前だけでは区別できないため、ID も添える。"""
+        shown = tone_label(self.settings, name)
+        return name if shown == name else f"{shown}（{name}）"
+
+    def set_name(self, path: str, name: str, label: str) -> None:
+        """表示用の名前を変える。空なら項目を消す。"""
+        if name:
+            self.set_value(path, name, label)
+        else:
+            self.apply([{"op": "unset", "path": path}], label)
 
     def written_tone(self, name: str) -> dict[str, Any]:
         return self.settings["tones"][name]

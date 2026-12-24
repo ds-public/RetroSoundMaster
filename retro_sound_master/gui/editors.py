@@ -223,6 +223,14 @@ class Selector(QComboBox):
         event.ignore()
 
 
+def ask_name(parent: QWidget, title: str, name: str) -> str | None:
+    """表示用の名前の入力を求める。空なら空の文字列、取りやめた場合は None を返す。"""
+    entry, accepted = QInputDialog.getText(
+        parent, title, "表示用の名前（空にすると、名前を消します）", text=name
+    )
+    return entry.strip() if accepted else None
+
+
 def ask_memo(parent: QWidget, memo: str) -> str | None:
     """メモの入力を求める。取りやめた場合は None を返す。"""
     entry, accepted = QInputDialog.getMultiLineText(parent, "メモ", "メモ", memo)

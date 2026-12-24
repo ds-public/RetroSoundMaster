@@ -154,7 +154,8 @@ def _effect() -> dict[str, Any]:
         "effect": {
             "format": {"required": True, "value": FORMAT},
             "version": {"required": True, "value": VERSION},
-            "memo": {"label": "自由な書き込み。音には影響しない"},
+            "name": {"label": "表示用の名前。日本語も使える。音には影響しない"},
+            "memo": {"label": "表示用の説明。日本語も使える。音には影響しない"},
             "duration": {
                 "label": "効果音の長さ（秒）。省略すると最後の音の余韻が終わるまで",
                 "type": "number",
@@ -162,7 +163,7 @@ def _effect() -> dict[str, Any]:
                 "max": MAXIMUM_DURATION,
             },
             "volume": _number(EFFECT_VOLUME, "効果音全体の音量"),
-            "tones": {"required": True, "label": "音色名をキーとする音色。rsm info <音源> に示す"},
+            "tones": {"required": True, "label": "音色 ID をキーとする音色。rsm info <音源> に示す"},
             "channels": {
                 "required": True,
                 "label": "同時に鳴らせるチャンネルの並び",
@@ -184,7 +185,7 @@ def _effect() -> dict[str, Any]:
             "memo": {"label": "自由な書き込み"},
             "start": _number(TIME, "開始時刻（秒）", required=True),
             "length": _number(LENGTH, "長さ（秒）。余韻は含まない", required=True),
-            "tone": {"required": True, "label": "使う音色の名前"},
+            "tone": {"required": True, "label": "使う音色の ID"},
             "pitch": {
                 "required": True,
                 "label": "音程。音名（C5、F#4、C5+25）または周波数（Hz）。A4 は440 Hz。"
@@ -218,7 +219,10 @@ def _effect() -> dict[str, Any]:
 
 
 def _source(name: str) -> dict[str, Any]:
-    fields = {}
+    fields: dict[str, Any] = {
+        "name": {"label": "表示用の名前。日本語も使える。省略すると音色 ID で示す"},
+        "memo": {"label": "表示用の説明。日本語も使える"},
+    }
     for key, field in TONE_FIELDS[name].items():
         fields[key] = _describe_field(field)
         if key in OVERRIDES[name]:

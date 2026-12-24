@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "crash",
+	"version": 2,
+	"name": "クラッシュシンバル",
+	"memo": "クラッシュシンバル。音高なし",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

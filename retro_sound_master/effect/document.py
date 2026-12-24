@@ -41,7 +41,7 @@ from retro_sound_master.effect.pitch import note_to_frequency, to_frequency
 from retro_sound_master.issues import Issue, SettingsError
 
 FORMAT = "retro_sound_master"
-VERSION = 1
+VERSION = 2
 MAXIMUM_DURATION = 30
 MAXIMUM_CHANNELS = 8
 MAXIMUM_SEGMENTS = 256
@@ -55,9 +55,11 @@ VOLUME = Number(0, 1, 1, "音量")
 PITCH = Number(MINIMUM_PITCH, MAXIMUM_PITCH, 440, "音程")
 TIME = Number(0, MAXIMUM_DURATION, 0, "時刻")
 LENGTH = Number(_SMALLEST, MAXIMUM_DURATION, 1, "長さ")
-_EFFECT_FIELDS = ("format", "version", "memo", "duration", "volume", "tones", "channels")
+_EFFECT_FIELDS = ("format", "version", "name", "memo", "duration", "volume", "tones", "channels")
 _CHANNEL_FIELDS = ("id", "memo", "volume", "segments")
 _SEGMENT_FIELDS = ("id", "memo", "start", "length", "tone", "pitch", "volume")
+# 表示用の名前の長さの上限
+MAXIMUM_NAME = 200
 _IDENTIFIER = re.compile(r"[a-z0-9_]+")
 
 # 編集ファイルでは、再生速度の倍率の代わりに元の音高（root_pitch）を書く
@@ -104,6 +106,11 @@ def resolve_tone(tone: Mapping[str, Any]) -> dict[str, Any]:
     root = tone.get("root_pitch")
     speed = 1 if root is None else round(440 / to_frequency(root), 8)
     return with_defaults({**tone, "a4_speed": speed})
+
+
+def tone_label(settings: Settings, identifier: str) -> str:
+    """音色の表示用の名前を返す。付けていなければ ID を返す。"""
+    return settings["tones"][identifier].get("name") or identifier
 
 
 def to_ticks(seconds: float) -> int:
@@ -219,6 +226,20 @@ class _Checker:
             return None
         return value
 
+    def _display_name(self, value: Any, path: str) -> str | None:
+        if not isinstance(value, str):
+            self._add("invalid_type", path, "名前は文字列で指定してください。", value=value)
+            return None
+        if not value.strip() or len(value) > MAXIMUM_NAME or _has_control_character(value):
+            self._add(
+                "out_of_range",
+                path,
+                f"名前は、改行などを含まない1〜{MAXIMUM_NAME}文字にしてください。",
+                value=value[:100],
+            )
+            return None
+        return value
+
     def _required(self, value: Mapping[str, Any], names: Iterable[str], path: str) -> None:
         for name in names:
             if name not in value:
@@ -282,7 +303,9 @@ class _Checker:
             source,
             {
                 "format": self._keep,
-                "version": lambda item, path: int(item),
+                # 以前の版は、項目が少ないだけなので、今の版として扱う
+                "version": lambda item, path: VERSION,
+                "name": self._display_name,
                 "memo": self._memo,
                 "duration": lambda item, path: self._number(item, LENGTH, path),
                 "volume": self._volume,
@@ -330,7 +353,7 @@ class _Checker:
                 self._add(
                     "out_of_range",
                     path,
-                    "音色名は1文字以上とし、「.」と制御文字は使えません。",
+                    "音色 ID は1文字以上とし、「.」と制御文字は使えません。",
                     value=name,
                 )
         return {name: self._tone(tone, _join(path, name)) for name, tone in tones.items()}
@@ -348,7 +371,11 @@ class _Checker:
         if source is None:
             return None
         fields = TONE_FIELDS[source]
-        checks: dict[str, Check] = {"source": self._keep, "memo": self._memo}
+        checks: dict[str, Check] = {
+            "source": self._keep,
+            "name": self._display_name,
+            "memo": self._memo,
+        }
         for name, field in fields.items():
             checks[name] = self._field_check(field)
         if source == "pcm":

@@ -39,9 +39,7 @@ def _written_form(tone: dict[str, Any], resolved: dict[str, Any]) -> dict[str, A
     result = {name: item for name, item in resolved.items() if name != "a4_speed"}
     if tone["source"] == "pcm":
         result["root_pitch"] = tone.get("root_pitch")
-    if "memo" in tone:
-        result["memo"] = tone["memo"]
-    return result
+    return {**result, **{name: tone[name] for name in ("name", "memo") if name in tone}}
 
 
 def summarize_samples(value: Any) -> Any:
@@ -96,7 +94,7 @@ def compare(before: Settings, after: Settings) -> dict[str, list[Any]]:
                 written += [name for name in counted[1] if name not in old_values]
         for name in dict.fromkeys(["duration", *written] if not path else written):
             place = f"{path}.{name}" if path else name
-            if name in old_values and name not in new_values and name != "memo":
+            if name in old_values and name not in new_values and name not in ("name", "memo"):
                 removed.append(place)
             elif old_values.get(name) != new_values.get(name):
                 changed.append(
@@ -116,7 +114,7 @@ def compare(before: Settings, after: Settings) -> dict[str, list[Any]]:
 def _objects(settings: Settings) -> dict[str, dict[str, Any]]:
     """場所ごとに、書かれている項目を返す。空の場所は効果音全体を表す。"""
     result = {
-        "": {name: settings[name] for name in ("memo", "volume") if name in settings},
+        "": {name: settings[name] for name in ("name", "memo", "volume") if name in settings},
         **{f"tones.{name}": tone for name, tone in settings["tones"].items()},
     }
     for channel in settings["channels"]:

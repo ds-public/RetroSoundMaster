@@ -1,7 +1,8 @@
 {
 	"format": "retro_tone",
-	"version": 1,
-	"name": "strings_fm",
+	"version": 2,
+	"name": "FM ストリングス",
+	"memo": "弦風の持続音。和音、対旋律",
 	"reference": {
 		"note": "A4",
 		"frequency": 440

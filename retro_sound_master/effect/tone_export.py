@@ -5,11 +5,11 @@ from typing import Any
 
 from retro_synth.fields import FM_SOURCES, OVERRIDES, check_tone
 
-from retro_sound_master.effect.document import Settings, resolve_tone
+from retro_sound_master.effect.document import Settings, resolve_tone, tone_label
 from retro_sound_master.issues import Issue, SettingsError
 
 FORMAT = "retro_tone"
-VERSION = 1
+VERSION = 2
 
 
 def export_tone(settings: Settings, name: str) -> tuple[dict[str, Any], list[Issue]]:
@@ -25,7 +25,8 @@ def export_tone(settings: Settings, name: str) -> tuple[dict[str, Any], list[Iss
     document = {
         "format": FORMAT,
         "version": VERSION,
-        "name": name,
+        "name": tone_label(settings, name),
+        "memo": tones[name].get("memo", ""),
         "reference": {"note": "A4", "frequency": 440},
         "pitch_mode": mode,
         "tone": tone,

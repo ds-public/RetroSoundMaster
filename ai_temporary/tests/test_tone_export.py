@@ -53,12 +53,12 @@ def test_files_cover_every_source():
 
 @pytest.mark.parametrize("source", list(SOURCES))
 def test_every_source_with_defaults(source):
-    tone = {"source": source, "memo": "含めない"}
+    tone = {"source": source, "name": "鐘 Ver.2", "memo": "説明"}
     if source == "pcm":
         tone.update(sample=SAMPLE, root_pitch="A4")
     document, warnings = exported(tone)
     assert (document["pitch_mode"], warnings) == ("pitched", [])
-    assert "memo" not in document["tone"]
+    assert (document["name"], document["memo"]) == ("鐘 Ver.2", "説明")
     assert set(document["tone"]) == {"source", *SOURCES[source]}
 
 
@@ -87,6 +87,11 @@ def test_sample_speed(root, speed):
     assert document["tone"]["sample"] == SAMPLE
     assert document["tone"]["end"] == 0.001
     assert "root_pitch" not in document["tone"]
+
+
+def test_name_falls_back_to_identifier():
+    document, _ = exported({"source": "psg"})
+    assert (document["version"], document["name"], document["memo"]) == (2, "音/色", "")
 
 
 def test_unknown_pitch():
@@ -128,6 +133,7 @@ def test_command(run, tmp_path):
     assert document["result"] == {
         "file": "voice.rtone.json",
         "tone": "音/色",
+        "name": "音/色",
         "source": "pcm",
         "pitch_mode": "pitched",
         "saved": True,

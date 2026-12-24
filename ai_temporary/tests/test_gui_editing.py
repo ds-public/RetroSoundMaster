@@ -193,6 +193,26 @@ def test_lost_curve_is_reported(window):
     assert "矩形波の幅" in window._notice.text()
 
 
+def test_names_are_separate_from_identifiers(window, monkeypatch):
+    panel = show(window, effect("psg"))
+    state = window.state
+    answers = iter(["主旋律", "取得音", ""])
+    monkeypatch.setattr(QInputDialog, "getText", lambda *_, **__: (next(answers), True))
+    panel._edit_name("tones.a.name", "")
+    assert state.settings["tones"]["a"]["name"] == "主旋律"
+    assert ("a", "主旋律（a）") in panel._tone_options()
+    # 名前を変えても、区間の割り当ては変わらない
+    assert any(segment["tone"] == "a" for segment in state.ordered())
+    window._edit_name()
+    assert state.settings["name"] == "取得音"
+    # 空にすると、項目を消して ID で示す
+    panel._edit_name("tones.a.name", "主旋律")
+    assert "name" not in state.settings["tones"]["a"]
+    assert ("a", "a") in panel._tone_options()
+    window._undo()
+    assert state.label("a") == "主旋律（a）"
+
+
 def test_tone_management(window, monkeypatch):
     panel = show(window, effect("psg"))
     answers = iter(["b", "c", "d"])
