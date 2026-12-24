@@ -75,6 +75,7 @@ from retro_sound_master.gui.timeline import MAXIMUM_RANGE, RANGE_STEP, Timeline
 from retro_sound_master.gui.tips import SAMPLE_RATE, SWITCH, TOP, Tips, describe, describe_menus
 from retro_sound_master.gui.tone_panel import TonePanel
 from retro_sound_master.gui.work_lock import WorkLock
+from retro_sound_master.gui.work_request import StartRequest
 from retro_sound_master.issues import IssueError
 from retro_sound_master.software import Software, load_software
 
@@ -151,6 +152,16 @@ class MainWindow(QMainWindow):
         self._render()
         self._update_actions()
         self._timeline.take_focus()
+        self._start_request = StartRequest(
+            self,
+            lambda: self.state.modified,
+            lambda: self.path.name if self.path else "まだ保存していない効果音",
+            self.save,
+            self._discard,
+            self.notify,
+        )
+        self.state.settings_changed.connect(self._start_request.track)
+        self.state.saved_changed.connect(self._start_request.track)
         self._work_watcher = QTimer(self)
         self._work_watcher.setInterval(_POLL)
         self._work_watcher.timeout.connect(self.check_work)
@@ -696,6 +707,7 @@ class MainWindow(QMainWindow):
     def check_work(self) -> None:
         """AI の作業状態を画面に反映する。"""
         current = work.read()
+        self._start_request.check(current)
         if current.state is not work.State.ACTIVE:
             if self._lock.active:
                 self._unlock(current.state)
@@ -707,6 +719,14 @@ class MainWindow(QMainWindow):
             self.stop()
             self._lock.start()
         self._lock.show_work(current)
+
+    def _discard(self) -> bool:
+        """未保存の変更を捨て、最後に保存した内容に戻す。"""
+        if self.path:
+            return self.open(self.path)
+        self.state.open(new_settings())
+        self._timeline.fit()
+        return True
 
     def _release_lock(self) -> None:
         try:
@@ -1217,6 +1237,7 @@ class MainWindow(QMainWindow):
         self._save_window_size()
         self._watcher.stop()
         self._work_watcher.stop()
+        self._start_request.stop()
         self._lock.stop()
         self.stop()
         self._player.close()
