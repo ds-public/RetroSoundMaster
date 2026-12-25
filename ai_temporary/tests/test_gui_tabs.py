@@ -6,7 +6,7 @@ import pytest
 from PySide6.QtCore import QMimeData, QPoint, QPointF, Qt, QUrl
 from PySide6.QtGui import QContextMenuEvent, QDropEvent
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QFileDialog, QMessageBox, QTabBar
+from PySide6.QtWidgets import QMessageBox, QTabBar
 from test_gui import application, create, two_channels, wait  # noqa: F401
 from test_work import attempt, press
 
@@ -15,6 +15,7 @@ from retro_sound_master.files.effect_file import format_json, load_effect
 from retro_sound_master.gui import main_window
 from retro_sound_master.gui.curve_view import CurveView
 from retro_sound_master.gui.effect_tabs import MAXIMUM_EFFECTS
+from retro_sound_master.gui.qt_dialogs import FileDialog
 from retro_sound_master.gui.work_request import DISCARD, REFUSE, START
 
 
@@ -205,7 +206,7 @@ def test_limit(window, files, tmp_path):
 
 def test_choose_and_drop_several(window, files, monkeypatch):
     chosen = [str(path) for path in files[:2]]
-    monkeypatch.setattr(QFileDialog, "getOpenFileNames", lambda *_: (chosen, ""))
+    monkeypatch.setattr(FileDialog, "getOpenFileNames", lambda *_: (chosen, ""))
     window.choose_file()
     assert names(window) == ["甲", "乙"]
     data = QMimeData()

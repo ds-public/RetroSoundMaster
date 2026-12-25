@@ -5,7 +5,7 @@ import copy
 import pytest
 from PySide6.QtCore import QPointF, Qt
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QCheckBox, QFileDialog, QInputDialog
+from PySide6.QtWidgets import QCheckBox, QInputDialog
 from retro_synth.fields import OVERRIDES, SOURCES, Flag, Group, Items, Number
 from test_gui import ROOT, application, create, two_channels, wait  # noqa: F401
 
@@ -18,6 +18,7 @@ from retro_sound_master.gui.curve_view import CurveView
 from retro_sound_master.gui.diagrams import HarmonicsDiagram, WaveDiagram
 from retro_sound_master.gui.editors import InvalidValue, Selector, ValueEditor, parse_number, parse_pitch
 from retro_sound_master.gui.panels import SegmentPanel
+from retro_sound_master.gui.qt_dialogs import FileDialog
 from retro_sound_master.gui.tone_panel import TonePanel, _Grid
 
 WAV = next(iter(sorted(ROOT.glob("ai_temporary/tests/references/*.wav"))))
@@ -177,10 +178,10 @@ def test_change_source(window, source):
 
 def test_import_wav_switches_to_pcm(window, monkeypatch):
     panel = show(window, effect("psg"))
-    monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *_: ("", ""))
+    monkeypatch.setattr(FileDialog, "getOpenFileName", lambda *_: ("", ""))
     panel._change_source("pcm")
     assert window.state.settings["tones"]["a"]["source"] == "psg"
-    monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *_: (str(WAV), ""))
+    monkeypatch.setattr(FileDialog, "getOpenFileName", lambda *_: (str(WAV), ""))
     panel._change_source("pcm")
     assert window.state.settings["tones"]["a"]["source"] == "pcm"
 

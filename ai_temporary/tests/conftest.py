@@ -11,12 +11,26 @@ import pytest
 from retro_sound_master.cli.main import main
 
 
+@pytest.fixture(scope="session", autouse=True)
+def isolated_session(tmp_path_factory):
+    """試験の後始末で遅れて閉じる画面も、利用者の設定に書かないようにする。"""
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("RSM_SYSTEM", str(tmp_path_factory.mktemp("session") / ".system"))
+        yield
+
+
 @pytest.fixture(autouse=True)
 def work_folder(tmp_path_factory, monkeypatch):
     """利用者が開いている画面を、試験のコマンドでロックしないようにする。"""
     folder = tmp_path_factory.mktemp("work")
     monkeypatch.setenv("RSM_WORK_FOLDER", str(folder))
     return folder
+
+
+@pytest.fixture(autouse=True)
+def isolated_system(tmp_path_factory, monkeypatch):
+    """利用者の設定を読み書きしない。"""
+    monkeypatch.setenv("RSM_SYSTEM", str(tmp_path_factory.mktemp("system") / ".system"))
 
 
 @pytest.fixture

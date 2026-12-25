@@ -21,7 +21,6 @@ from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
     QComboBox,
-    QFileDialog,
     QInputDialog,
     QLabel,
     QMainWindow,
@@ -73,7 +72,9 @@ from retro_sound_master.gui.help import AboutDialog, open_folder, open_page
 from retro_sound_master.gui.painting import play_all_icon
 from retro_sound_master.gui.panels import SegmentPanel
 from retro_sound_master.gui.player import PlaybackError, Player
+from retro_sound_master.gui.preferences import preferences as load_preferences
 from retro_sound_master.gui.preview import Preview, audible_channels, only_segments
+from retro_sound_master.gui.qt_dialogs import FileDialog
 from retro_sound_master.gui.renderer import Renderer
 from retro_sound_master.gui.state import Shown, State
 from retro_sound_master.gui.theme import apply_theme, is_dark, unsaved_style
@@ -108,7 +109,7 @@ class MainWindow(QMainWindow):
         self._player = player or Player()
         self._renderer = Renderer()
         # 出力と試聴の設定。編集ファイルには含めない
-        self._preferences = preferences or QSettings("RetroSoundMaster", "RetroSoundMaster")
+        self._preferences = preferences or load_preferences()
         apply_theme(self._preferences.value("theme", "", str))
         Tips.set_enabled(self._preferences.value("show_tips", True, bool))
         self._tabs = EffectTabs(self.state)
@@ -630,7 +631,7 @@ class MainWindow(QMainWindow):
             self._add(Document())
 
     def choose_file(self) -> None:
-        names, _ = QFileDialog.getOpenFileNames(
+        names, _ = FileDialog.getOpenFileNames(
             self,
             "編集ファイルを開く",
             str(self._document.default_path.parent),
@@ -892,7 +893,7 @@ class MainWindow(QMainWindow):
     def _choose_destination(
         self, title: str, default: Path, extension: str, kind: str
     ) -> Path | None:
-        name, _ = QFileDialog.getSaveFileName(
+        name, _ = FileDialog.getSaveFileName(
             self, title, str(default), f"{kind} (*{extension})"
         )
         if not name:

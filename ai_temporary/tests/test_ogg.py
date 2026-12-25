@@ -152,7 +152,7 @@ def test_without_library(run, effect_file, tmp_path, monkeypatch, kind, code):  
 def test_install_command(monkeypatch, python, shown):
     monkeypatch.setattr(sys, "executable", python)
     command = ogg_library.install_command("soundfile")
-    assert command == f'& "{shown}" -m pip install soundfile'
+    assert command == f'& "{shown}" -m pip install --no-cache-dir soundfile'
 
 
 def test_conversion_failure(monkeypatch):

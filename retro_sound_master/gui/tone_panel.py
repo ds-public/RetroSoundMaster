@@ -7,7 +7,6 @@ from typing import Any
 from PySide6.QtCore import QEvent, Qt
 from PySide6.QtWidgets import (
     QAbstractItemView,
-    QFileDialog,
     QFormLayout,
     QGroupBox,
     QHeaderView,
@@ -58,6 +57,7 @@ from retro_sound_master.gui.panels import (
     new_tone_name,
     row,
 )
+from retro_sound_master.gui.qt_dialogs import FileDialog
 from retro_sound_master.gui.state import State
 from retro_sound_master.gui.tips import GRID, TONE
 from retro_sound_master.issues import IssueError
@@ -490,7 +490,7 @@ class TonePanel(Panel):
 
     def _import_sample(self) -> None:
         """WAV を選んで取り込む。PCM 以外の音色は、同時に PCM へ切り替える。"""
-        name, _ = QFileDialog.getOpenFileName(self, "取り込む WAV を選ぶ", "", "WAV (*.wav)")
+        name, _ = FileDialog.getOpenFileName(self, "取り込む WAV を選ぶ", "", "WAV (*.wav)")
         if not name:
             return
         path = Path(name)
