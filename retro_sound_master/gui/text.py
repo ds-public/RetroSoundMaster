@@ -26,6 +26,7 @@ OVERRIDE_NAMES = {
     "feedback": "フィードバック",
     "brightness": "明るさ",
 }
+ITEM_NAMES = {"volume": "音量", "pitch": "音程", **OVERRIDE_NAMES}
 _CHOICES = {
     "sine": "正弦波",
     "triangle": "三角波",
@@ -42,6 +43,11 @@ def short_label(field: Field) -> str:
     """項目の説明から、単位や補足を除いた名前を返す。"""
     match = _LABEL.match(field.label)
     return match["name"] if match else field.label
+
+
+def item_name(name: str) -> str:
+    """区間の項目の名前を返す。"""
+    return ITEM_NAMES[name]
 
 
 def choice(value: str) -> str:

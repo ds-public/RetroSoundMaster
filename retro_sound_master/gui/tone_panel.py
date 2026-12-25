@@ -231,10 +231,16 @@ class TonePanel(Panel):
         menu.addAction("追加…", self._add_tone)
         menu.addAction("複製…", self._copy_tone)
         menu.addAction("ID を変更…", self._rename_tone)
+        copy = menu.addAction("コピー", self.state.copy_tone)
+        paste = menu.addAction("貼り付け", self.state.paste_tone)
         remove = menu.addAction("削除", self._remove_tone)
-        menu.aboutToShow.connect(
-            lambda: remove.setEnabled(bool(self._name) and not self.state.usage(self._name))
-        )
+
+        def update() -> None:
+            copy.setEnabled(bool(self._name))
+            paste.setEnabled(self.state.clipboard.tone is not None)
+            remove.setEnabled(bool(self._name) and not self.state.usage(self._name))
+
+        menu.aboutToShow.connect(update)
         button.setMenu(menu)
         return button
 

@@ -7,6 +7,7 @@ from typing import Any
 from PySide6.QtCore import QPoint, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import (
     QColor,
+    QContextMenuEvent,
     QHelpEvent,
     QKeyEvent,
     QMouseEvent,
@@ -98,6 +99,8 @@ class _Canvas(QWidget):
     """目盛りと発音区間を描き、マウスで動かす。"""
 
     add_requested = Signal(str, float)
+    # 画面全体での位置と、右クリックしたチャンネルの位置、時刻
+    menu_requested = Signal(QPoint, int, float)
 
     def __init__(self, state: State) -> None:
         super().__init__()
@@ -106,6 +109,7 @@ class _Canvas(QWidget):
         self._end = 1.0
         self._position: float | None = None
         self._drag: _Drag | None = None
+        state.opened.connect(self._cancel_drag)
         self.setMouseTracking(True)
         # 入力欄の値を、別の区間を選ぶ前に確定させる
         self.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
@@ -242,15 +246,31 @@ class _Canvas(QWidget):
         row = (point.y() - _RULER) // _ROW
         inside = point.y() >= _RULER and row < len(self._state.channels)
         if inside and not self.segment_at(point):
-            time = max(0.0, round((point.x() - _MARGIN) / self._scale, 3))
-            self.add_requested.emit(self._state.channels[row]["id"], time)
+            self.add_requested.emit(self._state.channels[row]["id"], self._time(point))
+
+    def contextMenuEvent(self, event: QContextMenuEvent) -> None:
+        point = event.pos()
+        row = (point.y() - _RULER) // _ROW
+        if self._drag or point.y() < _RULER or row >= len(self._state.channels):
+            return
+        segment = self.segment_at(point)
+        if segment and segment["id"] not in self._state.selection:
+            self._state.select(segment["id"])
+        self.menu_requested.emit(event.globalPos(), row, self._time(point))
+
+    def _time(self, point: QPoint) -> float:
+        """画面の位置の時刻を、ミリ秒の単位で返す。"""
+        return max(0.0, round((point.x() - _MARGIN) / self._scale, 3))
 
     def keyPressEvent(self, event: QKeyEvent) -> None:
         if event.key() == Qt.Key.Key_Escape and self._drag:
-            self._drag = None
-            self.update()
+            self._cancel_drag()
         else:
             super().keyPressEvent(event)
+
+    def _cancel_drag(self) -> None:
+        self._drag = None
+        self.update()
 
     def event(self, event: Any) -> bool:
         if isinstance(event, QHelpEvent):
@@ -479,6 +499,7 @@ class Timeline(QScrollArea):
     """左にチャンネル名、右に発音区間を表示する。"""
 
     add_requested = Signal(str, float)
+    menu_requested = Signal(QPoint, int, float)
     range_changed = Signal()
 
     def __init__(self, state: State) -> None:
@@ -509,6 +530,7 @@ class Timeline(QScrollArea):
         state.selection_changed.connect(self._show_selection)
         state.audible_changed.connect(self._refresh)
         self._canvas.add_requested.connect(self.add_requested)
+        self._canvas.menu_requested.connect(self.menu_requested)
         self._refresh()
 
     def sizeHint(self) -> QSize:
@@ -522,6 +544,17 @@ class Timeline(QScrollArea):
     def fit(self) -> None:
         """すべての区間が収まる、通常の範囲にする。"""
         self._show_range(1.0)
+
+    @property
+    def view(self) -> tuple[float, int]:
+        """表示中の範囲と、横の位置を返す。"""
+        return self.range, self._scroll.horizontalScrollBar().value()
+
+    def restore(self, view: tuple[float, int] | None) -> None:
+        """前に示していた範囲へ戻す。なければ、通常の範囲にする。"""
+        self._show_range(view[0] if view else 1.0)
+        if view:
+            self._scroll.horizontalScrollBar().setValue(view[1])
 
     def widen(self, factor: float, detail: bool = False, anchor: float | None = None) -> None:
         """表示する時間の範囲を factor 倍にする。通常の範囲の 1〜10 倍に収める。

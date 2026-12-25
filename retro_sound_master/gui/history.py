@@ -31,10 +31,6 @@ class History:
     def redo_label(self) -> str | None:
         return self._future[-1].label if self._future else None
 
-    def clear(self) -> None:
-        self._past.clear()
-        self._future.clear()
-
     def record(self, before: Snapshot) -> None:
         self._past.append(before)
         del self._past[:-_LIMIT]

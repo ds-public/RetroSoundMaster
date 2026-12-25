@@ -281,7 +281,7 @@ class _Editor:
         for name, value in segment.items():
             if isinstance(value, dict) and "points" in value and "repeat" not in value:
                 segment[name] = (
-                    _stretch(value, length / before) if stretch else _trim(value, length)
+                    stretch_curve(value, length / before) if stretch else _trim(value, length)
                 )
 
     def add_channel(self, channel: dict[str, Any]) -> None:
@@ -436,7 +436,8 @@ def _objects(value: Any) -> list[dict[str, Any]]:
     return [item for item in items if isinstance(item, dict)]
 
 
-def _stretch(curve: dict[str, Any], ratio: float) -> dict[str, Any]:
+def stretch_curve(curve: dict[str, Any], ratio: float) -> dict[str, Any]:
+    """曲線の点の時刻を ratio 倍にする。"""
     points: list[Any] = []
     for time, *rest in curve["points"]:
         moved = round(time * ratio * TICKS) / TICKS

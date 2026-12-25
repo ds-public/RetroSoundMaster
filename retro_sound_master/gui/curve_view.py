@@ -4,7 +4,7 @@ import math
 from collections.abc import Callable
 from typing import Any
 
-from PySide6.QtCore import QEvent, QPointF, QRectF, QSize, Qt, Signal
+from PySide6.QtCore import QEvent, QPoint, QPointF, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import (
     QContextMenuEvent,
     QKeyEvent,
@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
     QMenu,
     QPushButton,
     QTabBar,
+    QToolButton,
     QVBoxLayout,
     QWidget,
 )
@@ -44,7 +45,7 @@ from retro_sound_master.gui.painting import (
     tick_interval,
 )
 from retro_sound_master.gui.state import State
-from retro_sound_master.gui.tips import CURVE, CURVE_SWITCH, CURVE_TABS, describe
+from retro_sound_master.gui.tips import CURVE, CURVE_MENU, CURVE_SWITCH, CURVE_TABS, describe
 
 _LEFT, _RIGHT, _TOP, _BOTTOM = 64, 16, 14, 26
 _HIT = 9
@@ -69,6 +70,8 @@ class _Graph(QWidget):
 
     # 新しい点の並びと、選ぶ点の番号
     edited = Signal(object, int)
+    # 点のない場所で右クリックした、画面全体での位置
+    menu_requested = Signal(QPoint)
     point_selected = Signal(int)
 
     def __init__(self) -> None:
@@ -195,6 +198,8 @@ class _Graph(QWidget):
     def contextMenuEvent(self, event: QContextMenuEvent) -> None:
         index = self._point_at(QPointF(event.pos()))
         if index < 0:
+            if self._value is not None:
+                self.menu_requested.emit(event.globalPos())
             return
         self._select(index)
         menu = QMenu(self)
@@ -328,6 +333,9 @@ def _whole(value: float) -> int | float:
 class CurveView(QWidget):
     """項目を切り替えて、曲線または一定の値を表示する。"""
 
+    # 示す項目が変わったとき
+    shown_changed = Signal()
+
     def __init__(self, state: State) -> None:
         super().__init__()
         self._state = state
@@ -340,6 +348,17 @@ class CurveView(QWidget):
         self._note = QLabel()
         self._switch = QPushButton()
         self._switch.setAutoDefault(False)
+        self._menu = QMenu(self)
+        self._copy = self._menu.addAction("コピー", self.copy)
+        self._paste = (
+            self._menu.addAction("区間の長さに合わせて貼り付け", lambda: self.paste(True)),
+            self._menu.addAction("元の時間のまま貼り付け", lambda: self.paste(False)),
+        )
+        self._menu.aboutToShow.connect(self._update_menu)
+        self._more = QToolButton()
+        self._more.setText("曲線の操作")
+        self._more.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        self._more.setMenu(self._menu)
         report = state.failed.emit
         self._time = number_editor(
             "点の時刻",
@@ -403,6 +422,7 @@ class CurveView(QWidget):
 
         top = QHBoxLayout()
         top.addWidget(self._tabs, 1)
+        top.addWidget(self._more)
         top.addWidget(self._switch)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(8, 4, 8, 4)
@@ -413,11 +433,18 @@ class CurveView(QWidget):
         self._tabs.currentChanged.connect(self._show)
         self._switch.clicked.connect(self._toggle_curve)
         self._graph.edited.connect(self._edit_points)
+        self._graph.menu_requested.connect(self._menu.popup)
         self._graph.point_selected.connect(lambda _: self._show_point())
+        state.opened.connect(self._forget)
         state.settings_changed.connect(self._refresh)
         state.selection_changed.connect(self._refresh)
         self._refresh()
-        describe(self, CURVE, ((self._tabs, CURVE_TABS), (self._switch, CURVE_SWITCH)))
+        special = (
+            (self._tabs, CURVE_TABS),
+            (self._switch, CURVE_SWITCH),
+            (self._more, CURVE_MENU),
+        )
+        describe(self, CURVE, special)
 
     def sizeHint(self) -> QSize:
         return QSize(640, 290)
@@ -452,8 +479,7 @@ class CurveView(QWidget):
     # 編集
 
     def _label(self) -> str:
-        names = {"volume": "音量", "pitch": "音程", **text.OVERRIDE_NAMES}
-        return f"{names[self._name]}の曲線"
+        return f"{text.item_name(self._name)}の曲線"
 
     def _set(self, value: Any) -> None:
         self._state.set_value(f"{self._state.selected}.{self._name}", value, self._label())
@@ -487,7 +513,37 @@ class CurveView(QWidget):
             self._graph.point = 1
             self._set({"points": [[0, value], [segment["length"], value]]})
 
+    @property
+    def can_copy(self) -> bool:
+        return bool(self._value())
+
+    @property
+    def can_paste(self) -> bool:
+        clip = self._state.clipboard.curve
+        return clip is not None and clip.name in self._names
+
+    def copy(self) -> None:
+        if self._names:
+            self._state.copy_curve(self._name)
+
+    def paste(self, fit: bool) -> None:
+        """コピー元と同じ項目に貼り付け、その項目を示す。"""
+        clip = self._state.clipboard.curve
+        if self._state.paste_curve(fit) and clip:
+            self._graph.point = -1
+            self._tabs.setCurrentIndex(self._names.index(clip.name))
+            self._show()
+
+    def _update_menu(self) -> None:
+        self._copy.setEnabled(self.can_copy)
+        for action in self._paste:
+            action.setEnabled(self.can_paste)
+
     # 表示
+
+    def _forget(self) -> None:
+        """別の効果音に同じ ID の区間があっても、点の選択を引き継がない。"""
+        self._shown = None
 
     def _refresh(self) -> None:
         segment = self._state.segment
@@ -500,16 +556,20 @@ class CurveView(QWidget):
                 self._tabs.removeTab(0)
             self._names = names
             for name in names:
-                label = {"volume": "音量", "pitch": "音程"}.get(name)
-                self._tabs.addTab(label or text.OVERRIDE_NAMES[name])
+                self._tabs.addTab(text.item_name(name))
             if current in names:
                 self._tabs.setCurrentIndex(names.index(current))
             self._tabs.blockSignals(False)
         self._show()
 
     def _show(self) -> None:
+        self._show_value()
+        self.shown_changed.emit()
+
+    def _show_value(self) -> None:
         segment = self._state.segment
         self._switch.setVisible(segment is not None)
+        self._more.setVisible(segment is not None)
         self._curve_row.setVisible(bool(segment and self._value()))
         if not segment:
             self._graph.clear()

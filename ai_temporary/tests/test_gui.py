@@ -24,6 +24,7 @@ from retro_sound_master.effect.synthesis import _control, synthesize
 from retro_sound_master.files.effect_file import format_json, load_effect
 from retro_sound_master.gui import main_window, text
 from retro_sound_master.gui.app import ICON
+from retro_sound_master.gui.curve_view import CurveView
 from retro_sound_master.gui.curves import curve_line, to_octave
 from retro_sound_master.gui.diagrams import place_operators
 from retro_sound_master.gui.export_dialog import ExportSettings
@@ -307,7 +308,8 @@ def create(application, tmp_path):
 
     yield execute
     for window in windows:
-        window.state.saved = window.state.settings
+        # 未保存の確認で止まらないようにする
+        window._may_leave = lambda: True
         window.close()
 
 
@@ -328,6 +330,13 @@ def effect_file(tmp_path):
     path = tmp_path / "音.rsm.json"
     path.write_bytes(format_json(two_channels()))
     return path
+
+
+def copy_of(path):
+    """同じ内容の、別のファイルを作る。"""
+    other = path.with_name(f"別の{path.name}")
+    other.write_bytes(path.read_bytes())
+    return other
 
 
 def test_window_without_file(create):
@@ -400,7 +409,7 @@ def test_every_file_is_shown(create, path):
     for name in [item["id"] for channel in window.state.channels for item in channel["segments"]]:
         window.state.select(name)
         # 変化曲線のすべての項目を、実際に描いて確かめる
-        tabs = window.findChild(QTabBar)
+        tabs = window.findChild(CurveView).findChild(QTabBar)
         for index in range(tabs.count()):
             tabs.setCurrentIndex(index)
             window.grab()
@@ -628,7 +637,7 @@ def test_mute_while_playing(create, effect_file):
     assert window._player.playing
     assert np.array_equal(window._player._playback.samples, window._preview.mix({"c2"}).to_pcm16())
     # 別のファイルを開くと、消音は解除される
-    window.open(effect_file)
+    window.open(copy_of(effect_file))
     assert window.state.audible == {"c1", "c2"}
 
 
@@ -684,7 +693,7 @@ def test_zoom(create, effect_file):
     turn_wheel(canvas, 5)
     assert canvas.scale == pytest.approx(fitted)
     widen.trigger()
-    window.open(effect_file)
+    window.open(copy_of(effect_file))
     assert canvas.scale == pytest.approx(fitted)
 
 

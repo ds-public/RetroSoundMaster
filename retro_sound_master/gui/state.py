@@ -4,6 +4,7 @@
 """
 
 from collections.abc import Iterable
+from dataclasses import dataclass, field
 from typing import Any
 
 from PySide6.QtCore import QObject, Signal
@@ -16,19 +17,71 @@ from retro_sound_master.effect.document import (
 )
 from retro_sound_master.effect.editing import apply_operations
 from retro_sound_master.effect.view import compare, complete
+from retro_sound_master.gui.clipboard import (
+    Clipboard,
+    CurveClip,
+    ToneClip,
+    clip_segments,
+    paste_segments,
+    paste_tone,
+)
 from retro_sound_master.gui.history import History, Snapshot
 from retro_sound_master.gui.preview import audible_channels
-from retro_sound_master.gui.text import OVERRIDE_NAMES
+from retro_sound_master.gui.text import OVERRIDE_NAMES, item_name
 from retro_sound_master.issues import SettingsError
+
+
+_RELOADED = "AI の更新の読み込み"
+
+
+@dataclass
+class Shown:
+    """1 つの効果音の内容と、画面での状態。別の効果音へ切り替えても、戻ったときに同じにする。"""
+
+    settings: Settings
+    saved: Settings
+    original: Settings
+    selection: tuple[str, ...] = ()
+    shown_tone: str = ""
+    # 音色の表示を合わせ終えた、区間と音色
+    followed: tuple[str, str] | None = None
+    muted: set[str] = field(default_factory=set)
+    solo: set[str] = field(default_factory=set)
+    history: History = field(default_factory=History)
+
+    @classmethod
+    def opened(cls, settings: Settings) -> "Shown":
+        """開いた直後の状態を作る。"""
+        # 2つ以上ある場合は選ばずに始め、そのまま再生すると全体が鳴るようにする
+        names = [item["id"] for channel in settings["channels"] for item in channel["segments"]]
+        return cls(settings, settings, settings, (names[0],) if len(names) == 1 else ())
+
+    @property
+    def modified(self) -> bool:
+        return self.settings is not self.saved and self.settings != self.saved
+
+    def mark_saved(self) -> None:
+        self.saved = self.settings
+
+    def reload(self, settings: Settings) -> None:
+        """外部で更新された設定を、取り消せる1回の操作として読み込む。"""
+        if settings != self.settings:
+            self.history.record(Snapshot(self.settings, self.selection, _RELOADED))
+            self.settings = settings
+        self.saved = self.original = settings
 
 
 class State(QObject):
     """画面の部品が共有する状態。変わったことをシグナルで知らせる。"""
 
+    # 別の効果音に切り替えたとき。ほかのシグナルより先に出す
+    opened = Signal()
     settings_changed = Signal()
     selection_changed = Signal()
     audible_changed = Signal()
     saved_changed = Signal()
+    # コピーした内容が変わったとき
+    clipboard_changed = Signal()
     # 利用者の操作、取り消し、AI の更新で音が変わったとき
     edited = Signal()
     failed = Signal(str)
@@ -42,7 +95,10 @@ class State(QObject):
         self.shown_tone = ""
         # 長さを変えるときに、変化曲線も伸縮させるか
         self.stretch = True
+        # タブを切り替えても残し、別の効果音へ貼り付けられるようにする
+        self.clipboard = Clipboard()
         self.history = History()
+        self._followed: tuple[str, str] | None = None
         self._set(new_settings(), ())
         self.saved = self.original = self.settings
 
@@ -118,22 +174,36 @@ class State(QObject):
 
     def open(self, settings: Settings) -> None:
         """別の効果音に切り替える。取り消しの記録と消音は引き継がない。"""
-        self.history.clear()
-        self.muted.clear()
-        self.solo.clear()
-        self.saved = self.original = settings
-        self._set(settings, ())
-        # 2つ以上ある場合は選ばずに始め、そのまま再生すると全体が鳴るようにする
-        segments = self.ordered()
-        self.selection = (segments[0]["id"],) if len(segments) == 1 else ()
-        self._follow_tone()
+        self.resume(Shown.opened(settings))
+
+    def leave(self) -> Shown:
+        """別の効果音を示す前に、今の状態を取り出す。"""
+        return Shown(
+            self.settings,
+            self.saved,
+            self.original,
+            self.selection,
+            self.shown_tone,
+            self._followed,
+            self.muted,
+            self.solo,
+            self.history,
+        )
+
+    def resume(self, shown: Shown) -> None:
+        """取り出しておいた状態を、画面に示す。"""
+        self.saved, self.original = shown.saved, shown.original
+        self.shown_tone, self._followed = shown.shown_tone, shown.followed
+        self.muted, self.solo, self.history = shown.muted, shown.solo, shown.history
+        self._set(shown.settings, shown.selection)
+        self.opened.emit()
         self._emit()
         self.audible_changed.emit()
 
     def reload(self, settings: Settings) -> None:
         """外部で更新された設定を、取り消せる1回の操作として読み込む。"""
         self.saved = self.original = settings
-        self.commit(settings, "AI の更新の読み込み")
+        self.commit(settings, _RELOADED)
         self.saved_changed.emit()
 
     def apply(
@@ -219,6 +289,82 @@ class State(QObject):
             if segment in known
         ]
 
+    # コピーと貼り付け
+
+    def copy_segments(self) -> bool:
+        if not self.selection:
+            return False
+        self.clipboard.segments = clip_segments(self.settings, self.selection)
+        self.clipboard_changed.emit()
+        self.notified.emit(f"{len(self.selection)} 個の区間をコピーしました")
+        return True
+
+    def cut_segments(self) -> None:
+        if self.copy_segments():
+            steps = [{"op": "remove", "id": name} for name in self.selection]
+            self.apply(steps, "区間の切り取り")
+
+    def paste_segments(self, place: tuple[int, float] | None = None) -> bool:
+        """区間を、足りない音色と一緒に加える。place は、チャンネルの位置と開始時刻。"""
+        clip = self.clipboard.segments
+        if clip is None:
+            return False
+        steps = paste_segments(self.settings, clip, place)
+        if steps is None:
+            self.failed.emit("貼り付けた区間を置ける空きがありません")
+            return False
+        if not self.apply(steps, "区間の貼り付け", select_new=True):
+            return False
+        message = f"{sum(len(row.segments) for row in clip.rows)} 個の区間を貼り付けました"
+        tones = [step["name"] for step in steps if step["op"] == "add_tone"]
+        if tones:
+            message += f"。加えた音色: {'、'.join(self.label(name) for name in tones)}"
+        self.notified.emit(message)
+        return True
+
+    def copy_tone(self) -> None:
+        name = self.shown_tone
+        if name:
+            self.clipboard.tone = ToneClip(name, self.settings["tones"][name])
+            self.clipboard_changed.emit()
+            self.notified.emit(f"音色「{self.label(name)}」をコピーしました")
+
+    def paste_tone(self) -> bool:
+        """音色を加えて、音色の設定に示す。同じ音の音色があれば、加えずにそれを示す。"""
+        clip = self.clipboard.tone
+        if clip is None:
+            return False
+        name, steps = paste_tone(self.settings, clip)
+        if steps and not self.apply(steps, "音色の貼り付け"):
+            return False
+        self.show_tone(name)
+        done = "を貼り付けました" if steps else "と同じ音のため、加えていません"
+        self.notified.emit(f"音色「{self.label(name)}」{done}")
+        return True
+
+    def copy_curve(self, name: str) -> None:
+        """主に操作する区間の、変化曲線をコピーする。"""
+        segment = self.segment
+        if segment and isinstance(segment.get(name), dict):
+            self.clipboard.curve = CurveClip(name, segment[name], segment["length"])
+            self.clipboard_changed.emit()
+            self.notified.emit(f"{item_name(name)}の曲線をコピーしました")
+
+    def paste_curve(self, fit: bool) -> bool:
+        """主に操作する区間の、コピー元と同じ項目に貼り付ける。"""
+        clip, segment = self.clipboard.curve, self.segment
+        if clip is None or segment is None:
+            return False
+        label = item_name(clip.name)
+        if clip.name not in segment:
+            self.failed.emit(f"この区間の音源には、{label}の項目がありません")
+            return False
+        value = clip.fitted(segment["length"]) if fit else clip.value
+        if not self.set_value(f"{self.selected}.{clip.name}", value, f"{label}の曲線の貼り付け"):
+            return False
+        self.notified.emit(f"{label}の曲線を貼り付けました")
+        return True
+
     # 選択と消音
 
     def select(self, segment: str, toggle: bool = False) -> None:
@@ -255,7 +401,7 @@ class State(QObject):
     def _follow_tone(self) -> None:
         segment = self.segment
         # 同じ区間を編集している間は、表示中の音色を変えない
-        if segment and getattr(self, "_followed", None) != (self.selected, segment["tone"]):
+        if segment and self._followed != (self.selected, segment["tone"]):
             self.shown_tone = segment["tone"]
             self._followed = (self.selected, segment["tone"])
         if self.shown_tone not in self.settings["tones"]:

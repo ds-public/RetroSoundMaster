@@ -31,6 +31,7 @@ from PySide6.QtWidgets import (
     QSplitter,
     QToolBar,
     QToolButton,
+    QVBoxLayout,
     QWidget,
 )
 
@@ -62,14 +63,19 @@ from retro_sound_master.gui.editors import (
     parse_number,
     plain,
 )
+from retro_sound_master.gui.effect_tabs import (
+    MAXIMUM_EFFECTS,
+    Document,
+    EffectTabs,
+)
 from retro_sound_master.gui.export_dialog import ExportDialog, ExportSettings
-from retro_sound_master.gui.help import AboutDialog, open_page
+from retro_sound_master.gui.help import AboutDialog, open_folder, open_page
 from retro_sound_master.gui.painting import play_all_icon
 from retro_sound_master.gui.panels import SegmentPanel
 from retro_sound_master.gui.player import PlaybackError, Player
 from retro_sound_master.gui.preview import Preview, audible_channels, only_segments
 from retro_sound_master.gui.renderer import Renderer
-from retro_sound_master.gui.state import State
+from retro_sound_master.gui.state import Shown, State
 from retro_sound_master.gui.theme import apply_theme, is_dark, unsaved_style
 from retro_sound_master.gui.timeline import MAXIMUM_RANGE, RANGE_STEP, Timeline
 from retro_sound_master.gui.tips import SAMPLE_RATE, SWITCH, TOP, Tips, describe, describe_menus
@@ -105,7 +111,7 @@ class MainWindow(QMainWindow):
         self._preferences = preferences or QSettings("RetroSoundMaster", "RetroSoundMaster")
         apply_theme(self._preferences.value("theme", "", str))
         Tips.set_enabled(self._preferences.value("show_tips", True, bool))
-        self._disk: DiskFile | None = None
+        self._tabs = EffectTabs(self.state)
         self._asking = False
         self._exporting = False
         self._preview: Preview | None = None
@@ -131,6 +137,9 @@ class MainWindow(QMainWindow):
         describe_menus(self.menuBar())
         self.setAcceptDrops(True)
         self._place_window()
+        self._tabs.chosen.connect(self._activate)
+        self._tabs.close_requested.connect(self.close_effect)
+        self._tabs.menu_requested.connect(self._show_tab_menu)
         self.state.settings_changed.connect(self._render)
         self.state.selection_changed.connect(self._update_actions)
         self.state.audible_changed.connect(self._change_mix)
@@ -138,7 +147,10 @@ class MainWindow(QMainWindow):
         self.state.edited.connect(self._play_after_edit)
         self.state.failed.connect(lambda message: self.notify(message, warning=True))
         self.state.notified.connect(self.notify)
+        self.state.clipboard_changed.connect(self._update_actions)
+        self._curves.shown_changed.connect(self._update_actions)
         self._timeline.add_requested.connect(self.add_segment)
+        self._timeline.menu_requested.connect(self._show_segment_menu)
         self._timeline.range_changed.connect(self._show_range)
         self._show_range()
         QApplication.styleHints().colorSchemeChanged.connect(self._show_theme)
@@ -154,10 +166,10 @@ class MainWindow(QMainWindow):
         self._timeline.take_focus()
         self._start_request = StartRequest(
             self,
-            lambda: self.state.modified,
-            lambda: self.path.name if self.path else "まだ保存していない効果音",
-            self.save,
-            self._discard,
+            lambda: bool(self._tabs.unsaved),
+            self._unsaved_names,
+            self.save_all,
+            self._discard_all,
             self.notify,
         )
         self.state.settings_changed.connect(self._start_request.track)
@@ -252,6 +264,20 @@ class MainWindow(QMainWindow):
         menu.addSeparator()
         saving = add(menu, "保存", self.save, keys.Save, "編集ファイルを保存します")
         add(menu, "別名で保存…", self.save_as, "Ctrl+Shift+S", "別の編集ファイルとして保存します")
+        self._save_all_action = add(
+            menu,
+            "すべて保存",
+            self.save_all,
+            "Ctrl+Alt+S",
+            "開いている効果音のうち、変更のあるものをすべて保存します",
+        )
+        self._duplicate_action = add(
+            menu,
+            "音色を複製",
+            self.duplicate_effect,
+            None,
+            "表示中のファイル全体の複製を、新しいタブに作ります。元のファイルは変えません",
+        )
         menu.addSeparator()
         self._tone_action = add(
             menu,
@@ -268,6 +294,9 @@ class MainWindow(QMainWindow):
         add(menu, "名前…", self._edit_name)
         add(menu, "メモ…", self._edit_memo)
         menu.addSeparator()
+        self._close_action = add(
+            menu, "効果音を閉じる", self.close_effect, "Ctrl+W", "表示中の効果音を閉じます"
+        )
         add(menu, "終了", self.close)
 
         menu = menus.addMenu("編集")
@@ -276,6 +305,48 @@ class MainWindow(QMainWindow):
         # 操作バーでは、離れた位置からも見分けられるよう記号を付ける
         self._undo_action.setIconText("↶ 元に戻す")
         self._redo_action.setIconText("↷ やり直し")
+        menu.addSeparator()
+        self._cut_action = add(
+            menu, "区間を切り取り", self.state.cut_segments, "Ctrl+X", "選んだ区間をコピーしてから削除します"
+        )
+        self._clip_action = add(
+            menu, "区間をコピー", self.state.copy_segments, "Ctrl+C", "選んだ区間を、使っている音色ごとコピーします"
+        )
+        self._paste_action = add(
+            menu,
+            "区間を貼り付け",
+            self.state.paste_segments,
+            "Ctrl+V",
+            "コピーした区間を、元と同じ時刻に加えます。足りない音色とチャンネルも加えます",
+        )
+        self._clip_tone_action = add(
+            menu,
+            "音色をコピー",
+            self.state.copy_tone,
+            None,
+            "音色の設定に表示中の音色をコピーします",
+        )
+        self._paste_tone_action = add(
+            menu,
+            "音色を貼り付け",
+            self.state.paste_tone,
+            None,
+            "コピーした音色を加えます。同じ音の音色があれば加えません",
+        )
+        self._clip_curve_action = add(
+            menu,
+            "曲線をコピー",
+            lambda: self._curves.copy(),
+            "Ctrl+Shift+C",
+            "表示中の変化曲線をコピーします",
+        )
+        self._paste_curve_action = add(
+            menu,
+            "曲線を貼り付け",
+            lambda: self._curves.paste(True),
+            "Ctrl+Shift+V",
+            "選んだ区間の同じ項目に、区間の長さに合わせて貼り付けます",
+        )
         menu.addSeparator()
         adding = add(
             menu, "区間を追加", self.add_segment, "Insert", "選んだ区間のチャンネルの最後に、発音区間を加えます"
@@ -333,6 +404,11 @@ class MainWindow(QMainWindow):
         self._widen_action = add(menu, "縮小", lambda: self._timeline.widen(RANGE_STEP), "Ctrl+-")
         add(menu, "全体を表示", lambda: self._timeline.fit(), "Ctrl+0")
         menu.addSeparator()
+        self._tab_actions = (
+            add(menu, "次の効果音", lambda: self._step(1), "Ctrl+Tab", "右のタブへ切り替えます"),
+            add(menu, "前の効果音", lambda: self._step(-1), "Ctrl+Shift+Tab", "左のタブへ切り替えます"),
+        )
+        menu.addSeparator()
         themes = QActionGroup(self)
         self._light_action = toggle(
             menu, "ライトモード", lambda _: self._set_theme("light"), None, "明るい配色にします"
@@ -357,8 +433,18 @@ class MainWindow(QMainWindow):
         # 入力や移動の取りやめに使う Esc を妨げないよう、再生中だけ受け取る
         for action, reason in (
             (self._new_action, "すでに空の効果音です"),
+            (self._save_all_action, "保存していない変更がありません"),
+            (self._close_action, "開いている効果音がありません"),
+            *((action, "ほかに開いている効果音がありません") for action in self._tab_actions),
             (self._undo_action, "取り消せる操作がありません"),
             (self._redo_action, "やり直せる操作がありません"),
+            (self._cut_action, "区間を選ぶと使えます"),
+            (self._clip_action, "区間を選ぶと使えます"),
+            (self._paste_action, "コピーした区間がありません"),
+            (self._clip_tone_action, "音色がありません"),
+            (self._paste_tone_action, "コピーした音色がありません"),
+            (self._clip_curve_action, "変化曲線を表示していません"),
+            (self._paste_curve_action, "コピーした曲線がないか、選んだ区間に同じ項目がありません"),
             (self._copy_action, "区間を選ぶと使えます"),
             (self._remove_action, "区間を選ぶと使えます"),
             (self._all_action, "発音区間がありません"),
@@ -488,7 +574,8 @@ class MainWindow(QMainWindow):
         self._timeline = Timeline(self.state)
         left = QSplitter(Qt.Orientation.Vertical)
         left.addWidget(self._timeline)
-        left.addWidget(CurveView(self.state))
+        self._curves = CurveView(self.state)
+        left.addWidget(self._curves)
         right = QSplitter(Qt.Orientation.Vertical)
         right.addWidget(SegmentPanel(self.state))
         right.addWidget(TonePanel(self.state))
@@ -502,7 +589,13 @@ class MainWindow(QMainWindow):
         left.setStretchFactor(1, 1)
         for splitter in (left, right, whole):
             splitter.setChildrenCollapsible(False)
-        self.setCentralWidget(whole)
+        center = QWidget()
+        layout = QVBoxLayout(center)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
+        layout.addWidget(self._tabs)
+        layout.addWidget(whole, 1)
+        self.setCentralWidget(center)
 
     def _create_status(self) -> None:
         bar = self.statusBar()
@@ -523,40 +616,178 @@ class MainWindow(QMainWindow):
     # ファイル
 
     @property
+    def _document(self) -> Document:
+        """表示中の効果音。タブを切り替えると変わるため、覚えておかずに毎回調べる。"""
+        return self._tabs.current
+
+    @property
     def path(self) -> Path | None:
-        return self._disk.path if self._disk else None
+        return self._document.path
 
     def new(self) -> None:
-        if self._may_leave():
-            self._disk = None
-            self.state.open(new_settings())
-            self._timeline.fit()
+        """新しい効果音を始める。表示中の効果音が新しいままなら、それを使う。"""
+        if not self._tabs.untouched and self._may_switch() and self._has_room():
+            self._add(Document())
 
     def choose_file(self) -> None:
-        if not self._may_leave():
-            return
-        folder = str(self.path.parent) if self.path else ""
-        name, _ = QFileDialog.getOpenFileName(
-            self, "編集ファイルを開く", folder, f"編集ファイル (*{EXTENSION})"
+        names, _ = QFileDialog.getOpenFileNames(
+            self,
+            "編集ファイルを開く",
+            str(self._document.default_path.parent),
+            f"編集ファイル (*{EXTENSION})",
         )
-        if name:
-            self.open(Path(name))
+        self._open_files([Path(name) for name in names])
+
+    def _open_files(self, paths: list[Path]) -> None:
+        for path in paths:
+            if not self._tabs.find(path) and not self._tabs.untouched and not self._has_room():
+                return
+            self.open(path)
 
     def open(self, path: Path) -> bool:
+        """効果音を開く。すでに開いていれば、そのタブへ切り替える。"""
+        known = self._tabs.find(path)
+        if known:
+            if not self._activate(known):
+                return False
+            self._remember(path)
+            self.notify(f"{path.name} は、すでに開いています")
+            return True
+        if not self._finish_input() or not (self._tabs.untouched or self._has_room()):
+            return False
         disk = DiskFile(path)
         try:
             settings = disk.load()
         except IssueError as error:
             self._show_issues(path, error)
             return False
-        self._disk = disk
         self._remember(path)
-        self.state.open(settings)
-        self._timeline.fit()
-        # 入力欄ではなく時間軸から始め、キーで選択や再生ができるようにする
-        self._timeline.take_focus()
+        if self._tabs.untouched:
+            self._document.reset()
+            self._document.disk = disk
+            self._replace(self._document, settings)
+            # 入力欄ではなく時間軸から始め、キーで選択や再生ができるようにする
+            self._timeline.take_focus()
+        else:
+            self._add(Document(disk, shown=Shown.opened(settings)))
         self.notify(f"{path.name} を開きました")
         return True
+
+    def duplicate_effect(self) -> None:
+        """表示中の効果音の複製を、新しいタブに作る。未保存の変更も写し、元は変えない。"""
+        if self._may_switch() and not self._tabs.untouched and self._has_room():
+            document = self._tabs.copy()
+            self._add(document)
+            self.notify(f"複製「{document.stem}」を作りました。まだ保存していません")
+
+    def close_effect(self, document: Document | None = None) -> bool:
+        """効果音を閉じる。最後の 1 つを閉じたら、新しい効果音にする。"""
+        document, before = document or self._document, self._document
+        if not self._may_switch() or not self._confirm(document):
+            return False
+        if len(self._tabs.documents) == 1:
+            document.reset()
+            self._replace(document, new_settings())
+            return True
+        if before is document:
+            last = document is self._tabs.documents[-1]
+            before = self._tabs.neighbor(-1 if last else 1)
+        self._activate(before)
+        self._tabs.remove(document)
+        self._update_title()
+        self._start_request.track()
+        return True
+
+    def close_others(self) -> bool:
+        """表示中の効果音だけを残す。1 つでも取りやめたら、すべてを残す。"""
+        kept = self._document
+        others = [item for item in self._tabs.documents if item is not kept]
+        if not self._may_switch() or not all(self._confirm(item) for item in others):
+            return False
+        self._activate(kept)
+        for document in others:
+            self._tabs.remove(document)
+        self._update_title()
+        self._start_request.track()
+        return True
+
+    def open_location(self) -> None:
+        """表示中の効果音のフォルダを開く。"""
+        if self.path and not open_folder(self.path.parent):
+            self.notify(f"フォルダを開けません: {self.path.parent}", warning=True)
+
+    # タブ
+
+    def _show_tab_menu(self, document: Document, position: QPoint) -> None:
+        """どの効果音への操作か分かるよう、右クリックしたタブを示してからメニューを出す。"""
+        if self._activate(document):
+            self._tab_menu().popup(position)
+
+    def _tab_menu(self) -> QMenu:
+        menu = QMenu(self)
+        menu.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        # 右側のキーは表示だけで、実際の割り当てはメニューバーの項目が持つ
+        menu.addAction("保存\tCtrl+S", self.save)
+        menu.addAction("別名で保存…\tCtrl+Shift+S", self.save_as)
+        copy = menu.addAction("複製", self.duplicate_effect)
+        copy.setEnabled(self._duplicate_action.isEnabled())
+        menu.addSeparator()
+        close = menu.addAction("閉じる\tCtrl+W", lambda: self.close_effect())
+        close.setEnabled(self._close_action.isEnabled())
+        others = menu.addAction("ほかのタブをすべて閉じる", self.close_others)
+        others.setEnabled(len(self._tabs.documents) > 1)
+        menu.addSeparator()
+        menu.addAction("ファイルの場所を開く", self.open_location).setEnabled(self.path is not None)
+        return menu
+
+    def _add(self, document: Document) -> None:
+        self._tabs.add(document)
+        self._activate(document)
+
+    def _activate(self, document: Document) -> bool:
+        """効果音を画面に示す。入力中の値に誤りがある場合は、切り替えずに False を返す。"""
+        before = self._document
+        if document is before:
+            return True
+        if not self._finish_input():
+            self._tabs.refresh()
+            return False
+        before.shown, before.view = self.state.leave(), self._timeline.view
+        self._tabs.current = document
+        notice, document.notice = document.notice, None
+        self.state.resume(document.shown)
+        self._timeline.restore(document.view)
+        self._timeline.take_focus()
+        if notice:
+            self.notify(*notice)
+        return True
+
+    def _replace(self, document: Document, settings: Settings) -> None:
+        """効果音の内容を、開き直したときと同じ状態で置き換える。"""
+        if document is self._document:
+            self.state.open(settings)
+            self._timeline.fit()
+        else:
+            document.shown, document.view = Shown.opened(settings), None
+            self._tabs.refresh()
+
+    def _step(self, step: int) -> None:
+        if self._may_switch():
+            self._activate(self._tabs.neighbor(step))
+
+    def _may_switch(self) -> bool:
+        """入力中の値を確定し、別の効果音を示してよいかを返す。"""
+        # ドラッグの途中で切り替えると、離したときの変更が別の効果音に入る
+        dragging = QApplication.mouseButtons() != Qt.MouseButton.NoButton
+        return not dragging and self._finish_input()
+
+    def _has_room(self) -> bool:
+        if not self._tabs.has_room:
+            self.notify(
+                f"同時に開ける効果音は {MAXIMUM_EFFECTS} 個までです。使わないものを閉じてください",
+                warning=True,
+            )
+        return self._tabs.has_room
 
     @property
     def _recent_files(self) -> list[str]:
@@ -576,17 +807,18 @@ class MainWindow(QMainWindow):
         for name in self._recent_files:
             path = Path(name)
             action = self._recent.addAction(f"{path.name}　{path.parent}")
-            action.triggered.connect(lambda _=False, path=path: self._may_leave() and self.open(path))
+            action.triggered.connect(lambda _=False, path=path: self.open(path))
         if self._recent.isEmpty():
             self._recent.addAction("最近使った効果音はありません").setEnabled(False)
 
     def save(self) -> bool:
         if not self._finish_input():
             return False
-        if self._disk is None:
+        disk = self._document.disk
+        if disk is None:
             return self.save_as()
         # 保存の直前にも、外部の更新を上書きしないかを確かめる
-        change = self._disk.check()
+        change = disk.check()
         if change is Change.MISSING:
             return self.save_as()
         if change is Change.UPDATED:
@@ -594,30 +826,66 @@ class MainWindow(QMainWindow):
         if change is Change.INVALID:
             answer = self._ask(
                 "保存の確認",
-                f"ファイルが外部で変わり、誤りがあります。\n{self._disk.error}",
+                f"ファイルが外部で変わり、誤りがあります。\n{disk.error}",
                 ["別名で保存", "自分の版で上書き", "キャンセル"],
             )
             if answer != 1:
                 return answer == 0 and self.save_as()
-        return self._write(self._disk, True)
+        return self._write(self._document, disk)
+
+    def save_all(self) -> bool:
+        """変更のある効果音をすべて保存する。保存できないものがあっても、残りは保存する。"""
+        if not self._finish_input():
+            return False
+        before, targets, reasons = self._document, self._tabs.unsaved, []
+        for document in targets:
+            self._notice.clear()
+            disk = document.disk
+            # 尋ねる必要がなければ、表示を切り替えずに保存する
+            if disk and disk.check() is Change.NONE:
+                saved = self._write(document, disk)
+            else:
+                saved = self._activate(document) and self.save()
+            if not saved and self._notice.text().startswith("⚠"):
+                reasons.append(self._notice.text().removeprefix("⚠ "))
+        self._activate(before)
+        rest = self._tabs.unsaved
+        message = f"{len(targets) - len(rest)} 個の効果音を保存しました"
+        if rest:
+            message = "。".join([message, f"保存していない効果音: {self._unsaved_names()}", *reasons])
+        self.notify(message, warning=bool(rest))
+        return not rest
+
+    def _unsaved_names(self) -> str:
+        return "、".join(document.name for document in self._tabs.unsaved)
 
     def save_as(self) -> bool:
         if not self._finish_input():
             return False
         path = self._choose_destination(
-            "別名で保存", self.path or Path(f"sound{EXTENSION}"), EXTENSION, "編集ファイル"
+            "別名で保存", self._document.default_path, EXTENSION, "編集ファイル"
         )
-        return path is not None and self._write(DiskFile(path), True)
+        if path is None:
+            return False
+        if self._tabs.find(path) not in (None, self._document):
+            message = f"{path.name} は、別のタブで開いています。別の名前にしてください"
+            self.notify(message, warning=True)
+            return False
+        return self._write(self._document, DiskFile(path))
 
-    def _write(self, disk: DiskFile, overwrite: bool) -> bool:
+    def _write(self, document: Document, disk: DiskFile) -> bool:
+        content = self._tabs.content(document)
         try:
-            disk.save(self.state.settings, overwrite)
+            disk.save(content.settings, True)
         except IssueError as error:
             self.notify(error.issues[0].message, warning=True)
             return False
-        self._disk = disk
+        document.disk = disk
         self._remember(disk.path)
-        self.state.mark_saved()
+        content.mark_saved()
+        self._tabs.refresh()
+        self._start_request.track()
+        self._update_actions()
         self.notify(f"{disk.path.name} に保存しました")
         return True
 
@@ -662,13 +930,21 @@ class MainWindow(QMainWindow):
         return True
 
     def _may_leave(self) -> bool:
-        """未保存の変更があれば扱いを尋ね、今の内容を離れてよいかを返す。"""
-        if not self._finish_input():
-            return False
-        if not self.state.modified:
+        """未保存の効果音ごとに扱いを尋ね、画面を閉じてよいかを返す。"""
+        return self._finish_input() and all(
+            self._confirm(document) for document in self._tabs.unsaved
+        )
+
+    def _confirm(self, document: Document) -> bool:
+        """未保存の変更があれば、その効果音を示して扱いを尋ね、閉じてよいかを返す。"""
+        if not self._tabs.content(document).modified:
             return True
+        if not self._activate(document):
+            return False
         answer = self._ask(
-            "未保存の変更", "変更を保存しますか。", ["保存", "破棄", "キャンセル"]
+            "未保存の変更",
+            f"「{document.stem}」の変更を保存しますか。",
+            ["保存", "破棄", "キャンセル"],
         )
         return answer == 1 or (answer == 0 and self.save())
 
@@ -682,27 +958,43 @@ class MainWindow(QMainWindow):
             or QApplication.activePopupWidget()
             or QApplication.mouseButtons() != Qt.MouseButton.NoButton
         )
-        if self._disk is None or busy:
+        if busy:
             return
-        # AI の作業中は、利用者に尋ねる必要のある変化を、作業が終わるまで待つ
-        if self._lock.active and (self.state.modified or not self._disk.path.exists()):
+        for document in list(self._tabs.documents):
+            self._check_document(document)
+
+    def _check_document(self, document: Document) -> None:
+        disk, content = document.disk, self._tabs.content(document)
+        if disk is None:
             return
-        change = self._disk.poll()
+        showing = document is self._document
+        # 利用者に尋ねる必要のある変化は、AI の作業が終わり、タブを表示するまで待つ
+        waiting = self._lock.active or not showing
+        if waiting and (content.modified or not disk.path.exists()):
+            return
+        change = disk.poll()
         if change is Change.UPDATED:
-            if self.state.modified and self._disk.settings != self.state.settings:
+            if content.modified and disk.settings != content.settings:
                 self._resolve_conflict()
             else:
-                self._load_update()
+                self._load_update(document)
         elif change is Change.INVALID:
-            message = f"更新されたファイルに誤りがあるため、画面の内容を保っています: {self._disk.error}"
-            self.notify(message, warning=True)
-        elif change is Change.MISSING:
+            message = f"更新されたファイルに誤りがあるため、画面の内容を保っています: {disk.error}"
+            self._report(document, message, warning=True)
+        elif change is Change.MISSING and showing:
             # 画面の内容がどこにも残っていないため、未保存として扱う
             self.state.saved = {}
             self.state.saved_changed.emit()
             message = "ファイルが削除または移動されました。画面の内容は残っています。"
             if self._ask("ファイルがありません", message, ["保存先を選ぶ", "あとで"]) == 0:
                 self.save_as()
+
+    def _report(self, document: Document, message: str, warning: bool = False) -> None:
+        """知らせを出す。ほかのタブのものには名前を添え、そのタブを示したときにも出す。"""
+        if document is not self._document:
+            document.notice = message, warning
+            message = f"「{document.stem}」: {message}"
+        self.notify(message, warning)
 
     def check_work(self) -> None:
         """AI の作業状態を画面に反映する。"""
@@ -720,12 +1012,21 @@ class MainWindow(QMainWindow):
             self._lock.start()
         self._lock.show_work(current)
 
-    def _discard(self) -> bool:
-        """未保存の変更を捨て、最後に保存した内容に戻す。"""
-        if self.path:
-            return self.open(self.path)
-        self.state.open(new_settings())
-        self._timeline.fit()
+    def _discard_all(self) -> bool:
+        """すべての効果音の未保存の変更を捨て、最後に保存した内容に戻す。"""
+        return all([self._discard(document) for document in self._tabs.unsaved])
+
+    def _discard(self, document: Document) -> bool:
+        if document.disk is None:
+            document.reset()
+            self._replace(document, new_settings())
+            return True
+        try:
+            settings = document.disk.load()
+        except IssueError as error:
+            self._show_issues(document.disk.path, error)
+            return False
+        self._replace(document, settings)
         return True
 
     def _release_lock(self) -> None:
@@ -747,25 +1048,30 @@ class MainWindow(QMainWindow):
             self.notify(message)
         self.check_disk()
 
-    def _load_update(self) -> None:
-        assert self._disk and self._disk.settings
-        self._disk.accept()
-        self.state.reload(self._disk.settings)
-        self.notify("ファイルが更新されたため、読み直しました（「元に戻す」で戻せます）")
+    def _load_update(self, document: Document) -> None:
+        disk = document.disk
+        assert disk and disk.settings
+        disk.accept()
+        self._tabs.content(document).reload(disk.settings)
+        self._tabs.refresh()
+        self._report(
+            document, "ファイルが更新されたため、読み直しました（「元に戻す」で戻せます）"
+        )
 
     def _resolve_conflict(self) -> bool:
-        assert self._disk
+        document = self._document
+        assert document.disk
         answer = self._ask(
             "ファイルが更新されています",
             "未保存の変更がある間に、ファイルが外部で更新されました。",
             ["AI の版を読み込む", "別名で保存", "自分の版で上書き", "あとで決める"],
         )
         if answer == 0:
-            self._load_update()
+            self._load_update(document)
             return True
         if answer == 1:
             return self.save_as()
-        return answer == 2 and self._write(self._disk, True)
+        return answer == 2 and self._write(document, document.disk)
 
     # 書き出し
 
@@ -778,7 +1084,7 @@ class MainWindow(QMainWindow):
         self._preferences.setValue("export_format", options.format)
         self._preferences.setValue("ogg_quality", options.quality)
         self._rate.setCurrentIndex(self._rate.findData(options.sample_rate))
-        stem = self.path.name.removesuffix(EXTENSION) if self.path else "sound"
+        stem = self._document.default_path.name.removesuffix(EXTENSION)
         extension = f".{options.format}"
         path = self._choose_destination(
             "音声の書き出し",
@@ -818,7 +1124,7 @@ class MainWindow(QMainWindow):
         saved = self._preferences.value(name, "", str)
         if saved and Path(saved).is_dir():
             return Path(saved)
-        return self.path.parent if self.path else Path()
+        return self._document.default_path.parent
 
     def _exported(self, path: Path, audio: AudioData | None, error: Exception | None) -> None:
         self._exporting = False
@@ -891,6 +1197,22 @@ class MainWindow(QMainWindow):
         step = {"op": "add_segment", "channel": channel, "segment": content}
         state.apply([step], "区間の追加", select_new=True)
 
+    def _show_segment_menu(self, position: QPoint, row: int, start: float) -> None:
+        """時間軸の右クリックのメニューを示す。貼り付けは、押した場所に行う。"""
+        self._segment_menu(row, start).popup(position)
+
+    def _segment_menu(self, row: int, start: float) -> QMenu:
+        menu = QMenu(self)
+        menu.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        menu.addActions((self._cut_action, self._clip_action))
+        paste = menu.addAction(
+            "ここに貼り付け", lambda: self.state.paste_segments((row, start))
+        )
+        paste.setEnabled(self.state.clipboard.segments is not None)
+        menu.addSeparator()
+        menu.addActions((self._copy_action, self._remove_action))
+        return menu
+
     def _duplicate(self) -> None:
         steps = duplicate(self.state.settings, self.state.selection)
         if steps is None:
@@ -957,21 +1279,19 @@ class MainWindow(QMainWindow):
         box.exec()
 
     def dragEnterEvent(self, event: QDragEnterEvent) -> None:
-        if self._dropped_file(event):
+        if self._dropped_files(event):
             event.acceptProposedAction()
 
     def dropEvent(self, event: QDropEvent) -> None:
-        path = self._dropped_file(event)
-        if path and self._may_leave():
+        paths = self._dropped_files(event)
+        if paths:
             event.acceptProposedAction()
-            self.open(path)
+            self._open_files(paths)
 
     @staticmethod
-    def _dropped_file(event: QDropEvent) -> Path | None:
-        urls = event.mimeData().urls()
-        if len(urls) == 1 and urls[0].toLocalFile().endswith(EXTENSION):
-            return Path(urls[0].toLocalFile())
-        return None
+    def _dropped_files(event: QDropEvent) -> list[Path]:
+        names = [url.toLocalFile() for url in event.mimeData().urls()]
+        return [Path(name) for name in names if name.endswith(EXTENSION)]
 
     # 試聴
 
@@ -1177,7 +1497,8 @@ class MainWindow(QMainWindow):
         self._notice.setToolTip(message)
 
     def _update_title(self) -> None:
-        name = self.path.name if self.path else "新しい効果音"
+        name = self._document.name
+        self._tabs.refresh()
         mark = "　● 未保存" if self.state.modified else ""
         metrics = self._file_label.fontMetrics()
         self._file_label.setText(
@@ -1194,7 +1515,17 @@ class MainWindow(QMainWindow):
     def _update_actions(self) -> None:
         state, active = self.state, self._active
         # 起動した直後と同じ内容なら、新しく作り直す意味がない
-        self._new_action.setEnabled(self._disk is not None or state.settings != new_settings())
+        untouched, count = self._tabs.untouched, len(self._tabs.documents)
+        self._new_action.setEnabled(not untouched)
+        self._save_all_action.setEnabled(bool(self._tabs.unsaved))
+        self._duplicate_action.setEnabled(not untouched and self._tabs.has_room)
+        self._duplicate_action.setProperty(
+            "off_reason",
+            "編集していない新しい効果音です" if untouched else f"{MAXIMUM_EFFECTS} 個まで開いています",
+        )
+        self._close_action.setEnabled(not untouched or count > 1)
+        for action in self._tab_actions:
+            action.setEnabled(count > 1)
         self._play_action.setEnabled(self._has_sound())
         self._play_all_action.setEnabled(self._has_sound())
         self._play_action.setText("■ 停止" if active else "▶ 再生")
@@ -1206,7 +1537,15 @@ class MainWindow(QMainWindow):
         self._compare_action.setEnabled(
             original != state.settings and any(item["segments"] for item in original["channels"])
         )
-        for action in (self._copy_action, self._remove_action):
+        clipboard = state.clipboard
+        self._paste_action.setEnabled(clipboard.segments is not None)
+        self._clip_tone_action.setEnabled(bool(state.shown_tone))
+        self._paste_tone_action.setEnabled(clipboard.tone is not None)
+        self._clip_curve_action.setEnabled(self._curves.can_copy)
+        self._paste_curve_action.setEnabled(self._curves.can_paste)
+        for action in (
+            self._cut_action, self._clip_action, self._copy_action, self._remove_action
+        ):  # fmt: skip
             action.setEnabled(bool(state.selection))
         for action in (self._all_action, self._previous_action, self._next_action):
             action.setEnabled(bool(state.ordered()))
