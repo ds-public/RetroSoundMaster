@@ -13,7 +13,7 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialog, QMessageBox
 
 from retro_sound_master import work
-from retro_sound_master.files.effect_file import format_json, load_effect
+from retro_sound_master.files.effect_file import load_effect, save_effect
 from retro_sound_master.gui.work_request import DISCARD, REFUSE, START
 from retro_sound_master.issues import WorkError
 from retro_sound_master.work import State
@@ -153,7 +153,9 @@ def end(window):
 
 
 def update(path, **values):
-    path.write_bytes(format_json({**load_effect(path), **values}))
+    # コマンドと同じく、別のファイルに書いて置き換える。直接上書きすると、続けて書いたときに
+    # 更新時刻とサイズが同じになり、画面が変化を見分けられないことがある
+    save_effect(path, {**load_effect(path), **values}, overwrite=True)
 
 
 def test_covers_the_whole_window(window):
