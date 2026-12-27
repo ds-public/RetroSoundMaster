@@ -1,6 +1,6 @@
 {
 	"format": "retro_sound_master",
-	"version": 1,
+	"version": 2,
 	"memo": "宝箱を開けた音。矩形波の駆け上がりに鐘の和音ときらめきを重ねた例",
 	"volume": 0.85,
 	"tones": {
@@ -228,5 +228,6 @@
 			]
 		}
 	],
-	"duration": 1.22
+	"duration": 1.22,
+	"name": "宝箱を開けた音"
 }

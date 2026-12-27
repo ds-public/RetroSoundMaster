@@ -1,6 +1,6 @@
 {
 	"format": "retro_sound_master",
-	"version": 1,
+	"version": 2,
 	"memo": "警報音。FM の2音を交互に4回繰り返す",
 	"tones": {
 		"siren": {
@@ -56,5 +56,6 @@
 				}
 			]
 		}
-	]
+	],
+	"name": "警報音 2"
 }

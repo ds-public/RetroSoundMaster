@@ -1,6 +1,6 @@
 {
 	"format": "retro_sound_master",
-	"version": 1,
+	"version": 2,
 	"memo": "爆発音。粗くなっていくノイズと、沈む FM の低音",
 	"tones": {
 		"blast": {
@@ -85,5 +85,6 @@
 				}
 			]
 		}
-	]
+	],
+	"name": "爆発音 2"
 }

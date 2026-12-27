@@ -1,6 +1,6 @@
 {
 	"format": "retro_sound_master",
-	"version": 1,
+	"version": 2,
 	"memo": "ジャンプ音。矩形波が滑らかに上がる",
 	"tones": {
 		"lead": {
@@ -43,5 +43,6 @@
 				}
 			]
 		}
-	]
+	],
+	"name": "ジャンプ音 2"
 }

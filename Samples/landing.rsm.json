@@ -1,6 +1,6 @@
 {
 	"format": "retro_sound_master",
-	"version": 1,
+	"version": 2,
 	"memo": "着地音。短いノイズに低い矩形波を重ねる",
 	"tones": {
 		"dust": {
@@ -62,5 +62,6 @@
 				}
 			]
 		}
-	]
+	],
+	"name": "着地音 1"
 }

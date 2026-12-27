@@ -1,6 +1,6 @@
 {
 	"format": "retro_sound_master",
-	"version": 1,
+	"version": 2,
 	"memo": "爆発音。ノイズが次第に粗くなりながら消えていく",
 	"tones": {
 		"blast": {
@@ -63,5 +63,6 @@
 				}
 			]
 		}
-	]
+	],
+	"name": "爆発音 1"
 }

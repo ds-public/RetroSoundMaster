@@ -1,6 +1,6 @@
 {
 	"format": "retro_sound_master",
-	"version": 1,
+	"version": 2,
 	"memo": "アイテム取得音。2段階で音程が上がり、末尾が消えていく",
 	"tones": {
 		"lead": {
@@ -34,5 +34,6 @@
 				}
 			]
 		}
-	]
+	],
+	"name": "アイテム取得音 1"
 }

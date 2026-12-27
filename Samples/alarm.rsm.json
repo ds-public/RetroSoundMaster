@@ -1,6 +1,6 @@
 {
 	"format": "retro_sound_master",
-	"version": 1,
+	"version": 2,
 	"memo": "警報音。2つの高さを交互に繰り返す",
 	"tones": {
 		"siren": {
@@ -31,5 +31,6 @@
 				}
 			]
 		}
-	]
+	],
+	"name": "警報音 1"
 }

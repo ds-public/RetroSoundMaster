@@ -1,6 +1,6 @@
 {
 	"format": "retro_sound_master",
-	"version": 1,
+	"version": 2,
 	"memo": "ジャンプ音。発音中に音程が上がる",
 	"tones": {
 		"lead": {
@@ -34,5 +34,6 @@
 				}
 			]
 		}
-	]
+	],
+	"name": "ジャンプ音 1"
 }
