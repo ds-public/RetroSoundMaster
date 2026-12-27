@@ -21,7 +21,7 @@
 | `SoftwareInfo.json` | 名称、版、制作者、ライセンスなどの情報 |
 | `LICENSE.txt`、`LICENSE.ja.txt` | ツールのライセンス（MIT）。英語の原文と日本語の参考訳 |
 | `Manual/`、`ReleaseNote/` | 利用者向けのマニュアルと更新履歴（HTML） |
-| `.claude/`、`.codex/` | Claude Code と Codex の設定。応答の終了時に、画面の操作を戻す |
+| `.claude/` | Claude Code の設定。応答の終了時に、画面の操作を戻す |
 | `.rsm/` | AI の作業状態と、フックの記録。自動で作り、Git で管理しない |
 | `ai_temporary/` | 開発用。消してもツールの動作に影響しない。次に挙げるものだけを Git で管理する |
 | `ai_temporary/tests/` | 自動試験と基準音 |
