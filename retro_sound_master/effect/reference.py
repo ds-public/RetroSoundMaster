@@ -77,7 +77,7 @@ EXAMPLE: dict[str, Any] = {
 
 def overview() -> dict[str, Any]:
     return {
-        "purpose": "レトロ風ゲームの音色を、JSON の設定から合成する。",
+        "purpose": "レトロ風ゲームのサウンドを、JSON の設定から合成する。",
         "workflow": [
             "rsm info effect、rsm info example、使う音源の rsm info <音源> で書き方を調べる",
             "rsm work begin 作業の内容 で、作業が終わるまで画面の操作を止める。終えたときと中断するときは、"
@@ -86,7 +86,7 @@ def overview() -> dict[str, Any]:
             "rsm analyze 名前.rsm.json で、音量、音高、明るさの時間変化を確かめる"
             "（値の読み方は rsm info analysis）",
             "rsm edit 名前.rsm.json --set s1.volume=0.5 などで直し、もう一度分析する",
-            "rsm render 名前.rsm.json --output 名前.wav で音声を書き出す（.ogg も選べる）",
+            "rsm render 名前.rsm.json --output 名前.wav で効果音を書き出す（.ogg も選べる）",
         ],
         "topics": {name: label for name, (label, _) in TOPICS.items()},
         "options": "各コマンドの指定は rsm <コマンド> --help で確かめられる。",
@@ -157,13 +157,13 @@ def _effect() -> dict[str, Any]:
             "name": {"label": "表示用の名前。日本語も使える。音には影響しない"},
             "memo": {"label": "表示用の説明。日本語も使える。音には影響しない"},
             "duration": {
-                "label": "音色の長さ（秒）。省略すると最後の音の余韻が終わるまで",
+                "label": "サウンドの長さ（秒）。省略すると最後の音の余韻が終わるまで",
                 "type": "number",
                 "min": LENGTH.minimum,
                 "max": MAXIMUM_DURATION,
             },
-            "volume": _number(EFFECT_VOLUME, "音色全体の音量"),
-            "tones": {"required": True, "label": "トーン ID をキーとするトーン。rsm info <音源> に示す"},
+            "volume": _number(EFFECT_VOLUME, "サウンド全体の音量"),
+            "tones": {"required": True, "label": "音色 ID をキーとする音色。rsm info <音源> に示す"},
             "channels": {
                 "required": True,
                 "label": "同時に鳴らせるチャンネルの並び",
@@ -185,18 +185,18 @@ def _effect() -> dict[str, Any]:
             "memo": {"label": "自由な書き込み"},
             "start": _number(TIME, "開始時刻（秒）", required=True),
             "length": _number(LENGTH, "長さ（秒）。余韻は含まない", required=True),
-            "tone": {"required": True, "label": "使うトーンの ID"},
+            "tone": {"required": True, "label": "使う音色の ID"},
             "pitch": {
                 "required": True,
                 "label": "音程。音名（C5、F#4、C5+25）または周波数（Hz）。A4 は440 Hz。"
-                "ノイズだけのトーンでも必要",
+                "ノイズだけの音色でも必要",
                 "min": PITCH.minimum,
                 "max": PITCH.maximum,
                 "curve": True,
             },
             "volume": _number(VOLUME, "区間の音量", curve=True),
             "音源固有の項目": {
-                "label": "トーンの値を、この区間だけ置き換える",
+                "label": "音色の値を、この区間だけ置き換える",
                 "by_source": {name: list(names) for name, names in OVERRIDES.items()},
                 "curve": True,
             },
@@ -220,7 +220,7 @@ def _effect() -> dict[str, Any]:
 
 def _source(name: str) -> dict[str, Any]:
     fields: dict[str, Any] = {
-        "name": {"label": "表示用の名前。日本語も使える。省略するとトーン ID で示す"},
+        "name": {"label": "表示用の名前。日本語も使える。省略すると音色 ID で示す"},
         "memo": {"label": "表示用の説明。日本語も使える"},
     }
     for key, field in TONE_FIELDS[name].items():
@@ -242,7 +242,7 @@ def _source(name: str) -> dict[str, Any]:
     if name in FM_SOURCES:
         extra["algorithms"] = _algorithms(name)
         extra["volume_guide"] = (
-            "音量の時間変化は、トーン全体ではなくオペレーターごとの envelope で付ける。"
+            "音量の時間変化は、音色全体ではなくオペレーターごとの envelope で付ける。"
             "音として出るオペレーターの合計が1を超える場合は、1に収まるように自動で下げる"
         )
         extra["modulation_guide"] = (
@@ -327,7 +327,7 @@ def _analysis() -> dict[str, Any]:
                 "爆発音": "0.8〜1.5",
                 "警報音": "0.5〜2",
             },
-            "peak_db": "-6〜-1。複数の音色では、level_db の大きさも揃えると音量差が目立たない",
+            "peak_db": "-6〜-1。複数のサウンドでは、level_db の大きさも揃えると音量差が目立たない",
         },
     }
 
@@ -349,13 +349,13 @@ def _operations() -> dict[str, Any]:
         "usage": "rsm edit 名前.rsm.json --operations 操作.json。順に適用し、"
         "1つでも失敗した場合は何も変更しない",
         "paths": {
-            "volume": "音色全体の音量",
+            "volume": "サウンド全体の音量",
             "c1.volume": "チャンネル c1 の音量",
             "s2.pitch": "発音区間 s2 の音程",
-            "tones.lead.duty": "トーン lead の矩形波の幅",
-            "tones.lead.envelope.release": "トーン lead の余韻時間",
-            "tones.bell.operators.1.ratio": "FM のトーン bell のオペレーター1の周波数比",
-            "tones.organ.harmonics.3.level": "加算合成のトーン organ の3番目の倍音の強さ",
+            "tones.lead.duty": "音色 lead の矩形波の幅",
+            "tones.lead.envelope.release": "音色 lead の余韻時間",
+            "tones.bell.operators.1.ratio": "FM の音色 bell のオペレーター1の周波数比",
+            "tones.organ.harmonics.3.level": "加算合成の音色 organ の3番目の倍音の強さ",
         },
         "operations": operations,
         "example": {
@@ -368,12 +368,12 @@ def _operations() -> dict[str, Any]:
 
 
 TOPICS: dict[str, tuple[str, Callable[[], dict[str, Any]]]] = {
-    "effect": ("音色、チャンネル、発音区間、変化曲線の項目", _effect),
+    "effect": ("サウンド、チャンネル、発音区間、変化曲線の項目", _effect),
     "example": ("そのまま使える設定の例", lambda: {"settings": EXAMPLE}),
     "analysis": ("analyze の値の読み方と、音作りの目安", _analysis),
     "operations": ("edit で使う場所の書き方と操作の一覧", _operations),
     **{
-        name: (f"音源 {label} のトーンの項目", lambda name=name: _source(name))
+        name: (f"音源 {label} の音色の項目", lambda name=name: _source(name))
         for name, label in SOURCE_LABELS.items()
     },
 }

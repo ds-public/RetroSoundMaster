@@ -490,7 +490,7 @@ def test_play_all_keeps_the_selection(create, effect_file):
 
 def test_file_status_is_not_a_button(create, effect_file):
     window = create()
-    assert window._file_label.text() == "新しい音色" and not window._unsaved_mark.isVisible()
+    assert window._file_label.text() == "新しいサウンド" and not window._unsaved_mark.isVisible()
     window.open(effect_file)
     window.state.set_value("volume", 0.5, "音量")
     assert window._file_label.text() == "音.rsm.json" and window._unsaved_mark.isVisible()
@@ -533,7 +533,7 @@ def test_repeat(create, effect_file):
 
 
 def test_compare_is_disabled_without_anything_to_compare(create, effect_file):
-    """新しく作った音色や、変えていない音色では、編集前の音を選べない。"""
+    """新しく作ったサウンドや、変えていないサウンドでは、編集前の音を選べない。"""
     window = create()
     action = window._compare_action
     assert action.text() == "編集前の音" and not action.isEnabled()
@@ -573,15 +573,15 @@ def test_menus(create, effect_file):
     menus = {action.text(): action.menu() for action in window.menuBar().actions()}
     assert list(menus) == ["ファイル", "編集", "再生", "表示", "ヘルプ"]
     names = {name: [item.text() for item in menu.actions()] for name, menu in menus.items()}
-    for label in ("新規", "開く…", "保存", "別名で保存…", "音声を書き出し…", "トーンを書き出し…"):
+    for label in ("新規", "開く…", "保存", "別名で保存…", "効果音を書き出し…", "音色を書き出し…"):
         assert label in names["ファイル"]
     for label in ("元に戻す", "やり直し", "区間を追加", "区間を複製", "区間を削除", "すべて選択"):
         assert label in names["編集"]
     outside = [action.text() for bar in window.findChildren(QToolBar) for action in bar.actions()]
-    assert "別名で保存…" not in outside and "トーンを書き出し…" not in outside
+    assert "別名で保存…" not in outside and "音色を書き出し…" not in outside
     for label in ("保存", "元に戻す", "やり直し", "▶ 再生", "区間を追加"):
         assert label in outside
-    assert names["ファイル"].index("トーンを書き出し…") < names["ファイル"].index("音声を書き出し…")
+    assert names["ファイル"].index("音色を書き出し…") < names["ファイル"].index("効果音を書き出し…")
     assert window._tone_action.shortcut().toString() == "Ctrl+F"
     assert "全区間を再生" in names["再生"] and "全区間を再生" in outside
     assert not window._play_all_action.icon().isNull()
@@ -958,10 +958,10 @@ def test_file_menu(create):
     window = create()
     menu = window.menuBar().actions()[0].menu()
     assert [action.text() for action in menu.actions()] == [
-        "新規", "開く…", "最近使った音色", "",
-        "保存", "別名で保存…", "すべて保存", "音色を複製", "トーンを書き出し…", "音声を書き出し…", "",
-        "音色の設定…", "",
-        "音色を閉じる", "終了",
+        "新規", "開く…", "最近使ったサウンド", "",
+        "保存", "別名で保存…", "すべて保存", "サウンドを複製", "音色を書き出し…", "効果音を書き出し…", "",
+        "サウンドの設定…", "",
+        "サウンドを閉じる", "終了",
     ]  # fmt: skip
 
 

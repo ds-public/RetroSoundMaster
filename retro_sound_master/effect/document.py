@@ -1,4 +1,4 @@
-"""音色の設定の検証。
+"""サウンドの設定の検証。
 
 検証に合格した設定は、書かれた項目だけを残し、数値の桁を揃えて識別子を補った
 形で返す。省略した項目の初期値は、値を使う時点で補う。
@@ -50,7 +50,7 @@ MAXIMUM_POINTS = 256
 TICKS = 10000
 
 _SMALLEST = 1 / TICKS
-EFFECT_VOLUME = Number(0, 1, 0.7, "音色全体の音量")
+EFFECT_VOLUME = Number(0, 1, 0.7, "サウンド全体の音量")
 VOLUME = Number(0, 1, 1, "音量")
 PITCH = Number(MINIMUM_PITCH, MAXIMUM_PITCH, 440, "音程")
 TIME = Number(0, MAXIMUM_DURATION, 0, "時刻")
@@ -62,12 +62,9 @@ _SEGMENT_FIELDS = ("id", "memo", "start", "length", "tone", "pitch", "volume")
 MAXIMUM_NAME = 200
 _IDENTIFIER = re.compile(r"[a-z0-9_]+")
 
-# 合成エンジンは RetroMusicMaster と共通で、トーンを「音色」と呼ぶ。項目名だけを、こちらの呼び名に揃える
-_TONE_VOLUME = Number(0, 1, 1, "トーンの音量")
 # 編集ファイルでは、再生速度の倍率の代わりに元の音高（root_pitch）を書く
 TONE_FIELDS: dict[str, dict[str, Field]] = {
     source: {name: field for name, field in fields.items() if name != "a4_speed"}
-    | {"volume": _TONE_VOLUME}
     for source, fields in SOURCES.items()
 }
 
@@ -76,7 +73,7 @@ type Check = Callable[[Any, str], Any]
 
 
 def new_settings() -> Settings:
-    """何も鳴らない、新しい音色の設定を返す。"""
+    """何も鳴らない、新しいサウンドの設定を返す。"""
     return {
         "format": FORMAT,
         "version": VERSION,
@@ -99,7 +96,7 @@ def effect_volume(settings: Settings) -> float:
 
 
 def resolve_tones(settings: Settings) -> dict[str, dict[str, Any]]:
-    """合成エンジンに渡す、すべての値が揃ったトーンを返す。"""
+    """合成エンジンに渡す、すべての値が揃った音色を返す。"""
     return {name: resolve_tone(tone) for name, tone in settings["tones"].items()}
 
 
@@ -112,7 +109,7 @@ def resolve_tone(tone: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def tone_label(settings: Settings, identifier: str) -> str:
-    """トーンの表示用の名前を返す。付けていなければ ID を返す。"""
+    """音色の表示用の名前を返す。付けていなければ ID を返す。"""
     return settings["tones"][identifier].get("name") or identifier
 
 
@@ -126,7 +123,7 @@ def segment_end(segment: Mapping[str, Any]) -> int:
 
 
 def effect_duration(settings: Settings) -> float:
-    """音色の長さを秒で返す。"""
+    """サウンドの長さを秒で返す。"""
     if "duration" in settings:
         return settings["duration"]
     tones = resolve_tones(settings)
@@ -261,7 +258,7 @@ class _Checker:
             if name in known:
                 continue
             if name in unavailable:
-                # 参照するトーンに誤りがあって音源が分からない場合は、そちらだけを報告する
+                # 参照する音色に誤りがあって音源が分からない場合は、そちらだけを報告する
                 if source:
                     self._add(
                         "not_available_for_source",
@@ -292,10 +289,10 @@ class _Checker:
         """別の場所で調べる項目を、そのまま残す。"""
         return value
 
-    # 音色全体
+    # サウンド全体
 
     def effect(self, value: Any) -> Settings:
-        source = self._object(value, "音色の設定", "")
+        source = self._object(value, "サウンドの設定", "")
         if source is None or not self._header(source):
             return {}
         self._required(source, ("tones", "channels"), "")
@@ -347,22 +344,22 @@ class _Checker:
             self._number(version, field, "version")
         return not self.issues
 
-    # トーン
+    # 音色
 
     def _tones(self, value: Any, path: str) -> dict[str, Any]:
-        tones = self._object(value, "トーンの一覧", path) or {}
+        tones = self._object(value, "音色の一覧", path) or {}
         for name in tones:
             if not name or "." in name or _has_control_character(name):
                 self._add(
                     "out_of_range",
                     path,
-                    "トーン ID は1文字以上とし、「.」と制御文字は使えません。",
+                    "音色 ID は1文字以上とし、「.」と制御文字は使えません。",
                     value=name,
                 )
         return {name: self._tone(tone, _join(path, name)) for name, tone in tones.items()}
 
     def _tone(self, value: Any, path: str) -> dict[str, Any] | None:
-        tone = self._object(value, "トーン", path)
+        tone = self._object(value, "音色", path)
         if tone is None:
             return None
         self._required(tone, ("source",), path)
@@ -566,7 +563,7 @@ class _Checker:
             self._add(
                 "out_of_range",
                 path,
-                "識別子は英語の小文字、数字、「_」で書き、音色全体の項目名とは"
+                "識別子は英語の小文字、数字、「_」で書き、サウンド全体の項目名とは"
                 "異なるものにしてください。",
                 value=identifier,
             )
@@ -631,16 +628,16 @@ class _Checker:
     def _reference(
         self, segment: Mapping[str, Any], path: str, tones: Mapping[str, Any]
     ) -> str | None:
-        """参照するトーンを調べ、その音源の種類を返す。"""
+        """参照する音色を調べ、その音源の種類を返す。"""
         if "tone" not in segment:
             return None
         name = segment["tone"]
         path = _join(path, "tone")
         if not isinstance(name, str):
-            self._add("invalid_type", path, "トーンは名前で指定してください。", value=name)
+            self._add("invalid_type", path, "音色は名前で指定してください。", value=name)
             return None
         if name not in tones:
-            message = f"トーン「{name}」がありません。"
+            message = f"音色「{name}」がありません。"
             self._add("unknown_reference", path, message, value=name, allowed=list(tones))
             return None
         tone = tones[name]

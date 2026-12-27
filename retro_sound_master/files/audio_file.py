@@ -1,4 +1,4 @@
-"""音声ファイルの書き出し。"""
+"""効果音ファイルの書き出し。"""
 
 import io
 import math
@@ -21,7 +21,7 @@ _BLOCK = 4096
 
 @dataclass(frozen=True)
 class AudioData:
-    """保存する前の音声ファイル。peak は、再生したときの最大振幅を示す。"""
+    """保存する前の効果音ファイル。peak は、再生したときの最大振幅を示す。"""
 
     content: bytes
     sound: Sound

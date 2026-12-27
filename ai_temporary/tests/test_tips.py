@@ -170,7 +170,7 @@ def test_range_and_mistake(window):
     volume.setText("5")
     volume.setModified(True)
     assert not volume.commit()
-    assert message(volume).startswith("⚠ 0〜1 の範囲") and "音色全体の音量" in message(volume)
+    assert message(volume).startswith("⚠ 0〜1 の範囲") and "サウンド全体の音量" in message(volume)
     volume.setText("0.5")
     volume.setModified(True)
     assert volume.commit() and "⚠" not in message(volume)

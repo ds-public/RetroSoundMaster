@@ -1,10 +1,10 @@
 # 13 利用先での再生の確認
 
-書き出した音声だけで再生できること（R04）を確かめる手順と結果を示す。合格の基準は [品質と試験](10-Quality.md) に示す。
+書き出した効果音だけで再生できること（R04）を確かめる手順と結果を示す。合格の基準は [品質と試験](10-Quality.md) に示す。
 
 ## 準備
 
-開発用の環境で次を実行すると、確認用の音声が `ai_temporary\tests\players\sounds` に4つできる。
+開発用の環境で次を実行すると、確認用の効果音が `ai_temporary\tests\players\sounds` に4つできる。
 
 ```powershell
 .venv\Scripts\python.exe ai_temporary\tests\players\sounds.py
@@ -39,8 +39,8 @@ Chrome、Edge、Firefox と pygame で、読み込み、長さ、音程を確か
 
 1. 任意のプロジェクトを開き、`sounds` フォルダを Project ウィンドウの Assets にドラッグする。
 2. Console にエラーと警告が出ていないことを確かめる。
-3. 音声を1つずつ選び、Inspector の下部のプレビューで再生する。
-4. 音声を Hierarchy にドラッグすると、AudioSource の付いたオブジェクトができる。Play を押し、ゲーム中でも鳴ることを確かめる（1つでよい）。
+3. 効果音を1つずつ選び、Inspector の下部のプレビューで再生する。
+4. 効果音を Hierarchy にドラッグすると、AudioSource の付いたオブジェクトができる。Play を押し、ゲーム中でも鳴ることを確かめる（1つでよい）。
 
 ## Unreal Engine
 
@@ -53,8 +53,8 @@ Chrome、Edge、Firefox と pygame で、読み込み、長さ、音程を確か
 
 1. 任意のプロジェクトのフォルダに `sounds` フォルダをコピーし、Godot に戻る。
 2. 出力パネルにエラーと警告が出ていないことを確かめる。
-3. ファイルシステムで音声をダブルクリックし、インスペクターまたはインポート設定のプレビューで再生する。
-4. シーンに AudioStreamPlayer を加え、Stream に音声を設定し、Autoplay を有効にして実行する（1つでよい）。
+3. ファイルシステムで効果音をダブルクリックし、インスペクターまたはインポート設定のプレビューで再生する。
+4. シーンに AudioStreamPlayer を加え、Stream に効果音を設定し、Autoplay を有効にして実行する（1つでよい）。
 
 ## 結果
 

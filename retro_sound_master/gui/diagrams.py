@@ -1,4 +1,4 @@
-"""トーンの特徴を示す図。接続図、エンベロープ、波形、倍音、サンプル。"""
+"""音色の特徴を示す図。接続図、エンベロープ、波形、倍音、サンプル。"""
 
 from collections.abc import Sequence
 from typing import Any

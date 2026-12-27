@@ -30,7 +30,7 @@ _FADE_TIME = 0.002
 
 @dataclass(frozen=True)
 class Sound:
-    """合成した音色。samples は音割れの処理をする前の値を持つ。"""
+    """合成したサウンド。samples は音割れの処理をする前の値を持つ。"""
 
     samples: Samples
     sample_rate: int
@@ -71,7 +71,7 @@ def safe_volume(volume: float, peak: float) -> float:
 
 
 def synthesize(settings: Settings, sample_rate: int) -> Sound:
-    """検証済みの設定から音色を合成する。"""
+    """検証済みの設定からサウンドを合成する。"""
     channels = (samples for _, samples in _channels(settings, sample_rate))
     return mix(channels, settings, sample_rate)
 
@@ -93,7 +93,7 @@ def _channels(settings: Settings, sample_rate: int) -> Iterator[tuple[str, Sampl
     count = _count(settings, sample_rate)
     tones = resolve_tones(settings)
     volume = effect_volume(settings)
-    # 音色の終わりで音が残っている場合も、雑音が出ないように止める
+    # サウンドの終わりで音が残っている場合も、雑音が出ないように止める
     fade = _fade_out(sample_rate)
     start = max(0, count - len(fade))
     for channel in settings["channels"]:

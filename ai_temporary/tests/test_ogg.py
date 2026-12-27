@@ -62,7 +62,7 @@ def test_render(run, effect_file, tmp_path, soundfile, rate):  # noqa: F811
     decoded, _ = soundfile.read(str(tmp_path / "a.OGG"))
     assert len(decoded) == len(original)
     assert np.corrcoef(decoded, original)[0, 1] > 0.99
-    # 編集ファイルの名前やトーン名を書き込まないこと
+    # 編集ファイルの名前や音色名を書き込まないこと
     content = (tmp_path / "a.OGG").read_bytes()
     assert b"rsm" not in content and b"lead" not in content
     assert leftovers(tmp_path) == []

@@ -1,4 +1,4 @@
-"""音色全体の設定。名前、メモ、音量、長さを 1 つの画面で変える。"""
+"""サウンド全体の設定。名前、メモ、音量、長さを 1 つの画面で変える。"""
 
 from dataclasses import replace
 from typing import Any
@@ -24,11 +24,11 @@ from retro_sound_master.issues import SettingsError
 
 
 class SoundDialog(QDialog):
-    """音色の設定。変わった項目だけを、まとめて 1 回の操作にする。"""
+    """サウンドの設定。変わった項目だけを、まとめて 1 回の操作にする。"""
 
     def __init__(self, parent: QWidget | None, state: State) -> None:
         super().__init__(parent)
-        self.setWindowTitle("音色の設定")
+        self.setWindowTitle("サウンドの設定")
         self.setMinimumWidth(460)
         self._settings = settings = state.settings
         self.name = QLineEdit(settings.get("name", ""))

@@ -1,4 +1,4 @@
-"""トーン JSON の保存。形式は documents/08-ToneFormat.md に示す。"""
+"""音色 JSON の保存。形式は documents/08-ToneFormat.md に示す。"""
 
 from pathlib import Path
 from typing import Any

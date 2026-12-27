@@ -25,7 +25,7 @@ class IssueError(Exception):
 
 
 class SettingsError(IssueError):
-    """音色の設定の誤り。"""
+    """サウンドの設定の誤り。"""
 
 
 class LibraryError(IssueError):

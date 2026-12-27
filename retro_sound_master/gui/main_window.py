@@ -86,7 +86,7 @@ _DEFAULT_RATE = 44100
 _POLL = 500
 # 窓の初期の大きさ（画面の実際のピクセル数）。タイトルバーと枠は含めない
 _SIZE = QSize(1600, 900)
-# 最近使った音色として覚える数
+# 最近使ったサウンドとして覚える数
 _RECENT = 10
 # 操作バーに示すファイル名の幅の上限（ピクセル）。長い名前は途中を省く
 _NAME_WIDTH = 320
@@ -256,9 +256,9 @@ class MainWindow(QMainWindow):
 
         menus, keys = self.menuBar(), QKeySequence.StandardKey
         menu = menus.addMenu("ファイル")
-        self._new_action = add(menu, "新規", self.new, keys.New, "新しい音色を作ります")
+        self._new_action = add(menu, "新規", self.new, keys.New, "新しいサウンドを作ります")
         opening = add(menu, "開く…", self.choose_file, keys.Open, "編集ファイルを開きます")
-        self._recent = menu.addMenu("最近使った音色")
+        self._recent = menu.addMenu("最近使ったサウンド")
         self._recent.aboutToShow.connect(self._fill_recent)
         menu.addSeparator()
         saving = add(menu, "保存", self.save, keys.Save, "編集ファイルを保存します")
@@ -268,36 +268,36 @@ class MainWindow(QMainWindow):
             "すべて保存",
             self.save_all,
             "Ctrl+Alt+S",
-            "開いている音色のうち、変更のあるものをすべて保存します",
+            "開いているサウンドのうち、変更のあるものをすべて保存します",
         )
         self._duplicate_action = add(
             menu,
-            "音色を複製",
+            "サウンドを複製",
             self.duplicate_effect,
             None,
             "表示中のファイル全体の複製を、新しいタブに作ります。元のファイルは変えません",
         )
         self._tone_action = add(
             menu,
-            "トーンを書き出し…",
+            "音色を書き出し…",
             self.export_tone,
             "Ctrl+F",
-            "トーンの設定に表示中のトーンを、RetroMusicMaster 用の JSON に書き出します",
+            "音色の設定に表示中の音色を、RetroMusicMaster 用の JSON に書き出します",
         )
         self._export_action = add(
-            menu, "音声を書き出し…", self.export, "Ctrl+E", "ゲーム用の音声を書き出します"
+            menu, "効果音を書き出し…", self.export, "Ctrl+E", "ゲーム用の効果音を書き出します"
         )
         menu.addSeparator()
         add(
             menu,
-            "音色の設定…",
+            "サウンドの設定…",
             self.edit_sound,
             None,
-            "音色全体の名前、メモ、音量、長さを変えます",
+            "サウンド全体の名前、メモ、音量、長さを変えます",
         )
         menu.addSeparator()
         self._close_action = add(
-            menu, "音色を閉じる", self.close_effect, "Ctrl+W", "表示中の音色を閉じます"
+            menu, "サウンドを閉じる", self.close_effect, "Ctrl+W", "表示中のサウンドを閉じます"
         )
         add(menu, "終了", self.close)
 
@@ -312,28 +312,28 @@ class MainWindow(QMainWindow):
             menu, "区間を切り取り", self.state.cut_segments, "Ctrl+X", "選んだ区間をコピーしてから削除します"
         )
         self._clip_action = add(
-            menu, "区間をコピー", self.state.copy_segments, "Ctrl+C", "選んだ区間を、使っているトーンごとコピーします"
+            menu, "区間をコピー", self.state.copy_segments, "Ctrl+C", "選んだ区間を、使っている音色ごとコピーします"
         )
         self._paste_action = add(
             menu,
             "区間を貼り付け",
             self.state.paste_segments,
             "Ctrl+V",
-            "コピーした区間を、元と同じ時刻に加えます。足りないトーンとチャンネルも加えます",
+            "コピーした区間を、元と同じ時刻に加えます。足りない音色とチャンネルも加えます",
         )
         self._clip_tone_action = add(
             menu,
-            "トーンをコピー",
+            "音色をコピー",
             self.state.copy_tone,
             None,
-            "トーンの設定に表示中のトーンをコピーします",
+            "音色の設定に表示中の音色をコピーします",
         )
         self._paste_tone_action = add(
             menu,
-            "トーンを貼り付け",
+            "音色を貼り付け",
             self.state.paste_tone,
             None,
-            "コピーしたトーンを加えます。同じ音のトーンがあれば加えません",
+            "コピーした音色を加えます。同じ音の音色があれば加えません",
         )
         self._clip_curve_action = add(
             menu,
@@ -407,8 +407,8 @@ class MainWindow(QMainWindow):
         add(menu, "全体を表示", lambda: self._timeline.fit(), "Ctrl+0")
         menu.addSeparator()
         self._tab_actions = (
-            add(menu, "次の音色", lambda: self._step(1), "Ctrl+Tab", "右のタブへ切り替えます"),
-            add(menu, "前の音色", lambda: self._step(-1), "Ctrl+Shift+Tab", "左のタブへ切り替えます"),
+            add(menu, "次のサウンド", lambda: self._step(1), "Ctrl+Tab", "右のタブへ切り替えます"),
+            add(menu, "前のサウンド", lambda: self._step(-1), "Ctrl+Shift+Tab", "左のタブへ切り替えます"),
         )
         menu.addSeparator()
         themes = QActionGroup(self)
@@ -434,17 +434,17 @@ class MainWindow(QMainWindow):
 
         # 入力や移動の取りやめに使う Esc を妨げないよう、再生中だけ受け取る
         for action, reason in (
-            (self._new_action, "すでに空の音色です"),
+            (self._new_action, "すでに空のサウンドです"),
             (self._save_all_action, "保存していない変更がありません"),
-            (self._close_action, "開いている音色がありません"),
-            *((action, "ほかに開いている音色がありません") for action in self._tab_actions),
+            (self._close_action, "開いているサウンドがありません"),
+            *((action, "ほかに開いているサウンドがありません") for action in self._tab_actions),
             (self._undo_action, "取り消せる操作がありません"),
             (self._redo_action, "やり直せる操作がありません"),
             (self._cut_action, "区間を選ぶと使えます"),
             (self._clip_action, "区間を選ぶと使えます"),
             (self._paste_action, "コピーした区間がありません"),
-            (self._clip_tone_action, "トーンがありません"),
-            (self._paste_tone_action, "コピーしたトーンがありません"),
+            (self._clip_tone_action, "音色がありません"),
+            (self._paste_tone_action, "コピーした音色がありません"),
             (self._clip_curve_action, "変化曲線を表示していません"),
             (self._paste_curve_action, "コピーした曲線がないか、選んだ区間に同じ項目がありません"),
             (self._copy_action, "区間を選ぶと使えます"),
@@ -619,7 +619,7 @@ class MainWindow(QMainWindow):
 
     @property
     def _document(self) -> Document:
-        """表示中の音色。タブを切り替えると変わるため、覚えておかずに毎回調べる。"""
+        """表示中のサウンド。タブを切り替えると変わるため、覚えておかずに毎回調べる。"""
         return self._tabs.current
 
     @property
@@ -627,7 +627,7 @@ class MainWindow(QMainWindow):
         return self._document.path
 
     def new(self) -> None:
-        """新しい音色を始める。表示中の音色が新しいままなら、それを使う。"""
+        """新しいサウンドを始める。表示中のサウンドが新しいままなら、それを使う。"""
         if not self._tabs.untouched and self._may_switch() and self._has_room():
             self._add(Document())
 
@@ -647,7 +647,7 @@ class MainWindow(QMainWindow):
             self.open(path)
 
     def open(self, path: Path) -> bool:
-        """音色を開く。すでに開いていれば、そのタブへ切り替える。"""
+        """サウンドを開く。すでに開いていれば、そのタブへ切り替える。"""
         known = self._tabs.find(path)
         if known:
             if not self._activate(known):
@@ -676,14 +676,14 @@ class MainWindow(QMainWindow):
         return True
 
     def duplicate_effect(self) -> None:
-        """表示中の音色の複製を、新しいタブに作る。未保存の変更も写し、元は変えない。"""
+        """表示中のサウンドの複製を、新しいタブに作る。未保存の変更も写し、元は変えない。"""
         if self._may_switch() and not self._tabs.untouched and self._has_room():
             document = self._tabs.copy()
             self._add(document)
             self.notify(f"複製「{document.stem}」を作りました。まだ保存していません")
 
     def close_effect(self, document: Document | None = None) -> bool:
-        """音色を閉じる。最後の 1 つを閉じたら、新しい音色にする。"""
+        """サウンドを閉じる。最後の 1 つを閉じたら、新しいサウンドにする。"""
         document, before = document or self._document, self._document
         if not self._may_switch() or not self._confirm(document):
             return False
@@ -701,7 +701,7 @@ class MainWindow(QMainWindow):
         return True
 
     def close_others(self) -> bool:
-        """表示中の音色だけを残す。1 つでも取りやめたら、すべてを残す。"""
+        """表示中のサウンドだけを残す。1 つでも取りやめたら、すべてを残す。"""
         kept = self._document
         others = [item for item in self._tabs.documents if item is not kept]
         if not self._may_switch() or not all(self._confirm(item) for item in others):
@@ -714,14 +714,14 @@ class MainWindow(QMainWindow):
         return True
 
     def open_location(self) -> None:
-        """表示中の音色のフォルダを開く。"""
+        """表示中のサウンドのフォルダを開く。"""
         if self.path and not open_folder(self.path.parent):
             self.notify(f"フォルダを開けません: {self.path.parent}", warning=True)
 
     # タブ
 
     def _show_tab_menu(self, document: Document, position: QPoint) -> None:
-        """どの音色への操作か分かるよう、右クリックしたタブを示してからメニューを出す。"""
+        """どのサウンドへの操作か分かるよう、右クリックしたタブを示してからメニューを出す。"""
         if self._activate(document):
             self._tab_menu().popup(position)
 
@@ -747,7 +747,7 @@ class MainWindow(QMainWindow):
         self._activate(document)
 
     def _activate(self, document: Document) -> bool:
-        """音色を画面に示す。入力中の値に誤りがある場合は、切り替えずに False を返す。"""
+        """サウンドを画面に示す。入力中の値に誤りがある場合は、切り替えずに False を返す。"""
         before = self._document
         if document is before:
             return True
@@ -765,7 +765,7 @@ class MainWindow(QMainWindow):
         return True
 
     def _replace(self, document: Document, settings: Settings) -> None:
-        """音色の内容を、開き直したときと同じ状態で置き換える。"""
+        """サウンドの内容を、開き直したときと同じ状態で置き換える。"""
         if document is self._document:
             self.state.open(settings)
             self._timeline.fit()
@@ -778,15 +778,15 @@ class MainWindow(QMainWindow):
             self._activate(self._tabs.neighbor(step))
 
     def _may_switch(self) -> bool:
-        """入力中の値を確定し、別の音色を示してよいかを返す。"""
-        # ドラッグの途中で切り替えると、離したときの変更が別の音色に入る
+        """入力中の値を確定し、別のサウンドを示してよいかを返す。"""
+        # ドラッグの途中で切り替えると、離したときの変更が別のサウンドに入る
         dragging = QApplication.mouseButtons() != Qt.MouseButton.NoButton
         return not dragging and self._finish_input()
 
     def _has_room(self) -> bool:
         if not self._tabs.has_room:
             self.notify(
-                f"同時に開ける音色は {MAXIMUM_EFFECTS} 個までです。使わないものを閉じてください",
+                f"同時に開けるサウンドは {MAXIMUM_EFFECTS} 個までです。使わないものを閉じてください",
                 warning=True,
             )
         return self._tabs.has_room
@@ -811,7 +811,7 @@ class MainWindow(QMainWindow):
             action = self._recent.addAction(f"{path.name}　{path.parent}")
             action.triggered.connect(lambda _=False, path=path: self.open(path))
         if self._recent.isEmpty():
-            self._recent.addAction("最近使った音色はありません").setEnabled(False)
+            self._recent.addAction("最近使ったサウンドはありません").setEnabled(False)
 
     def save(self) -> bool:
         if not self._finish_input():
@@ -836,7 +836,7 @@ class MainWindow(QMainWindow):
         return self._write(self._document, disk)
 
     def save_all(self) -> bool:
-        """変更のある音色をすべて保存する。保存できないものがあっても、残りは保存する。"""
+        """変更のあるサウンドをすべて保存する。保存できないものがあっても、残りは保存する。"""
         if not self._finish_input():
             return False
         before, targets, reasons = self._document, self._tabs.unsaved, []
@@ -852,9 +852,9 @@ class MainWindow(QMainWindow):
                 reasons.append(self._notice.text().removeprefix("⚠ "))
         self._activate(before)
         rest = self._tabs.unsaved
-        message = f"{len(targets) - len(rest)} 個の音色を保存しました"
+        message = f"{len(targets) - len(rest)} 個のサウンドを保存しました"
         if rest:
-            message = "。".join([message, f"保存していない音色: {self._unsaved_names()}", *reasons])
+            message = "。".join([message, f"保存していないサウンド: {self._unsaved_names()}", *reasons])
         self.notify(message, warning=bool(rest))
         return not rest
 
@@ -932,13 +932,13 @@ class MainWindow(QMainWindow):
         return True
 
     def _may_leave(self) -> bool:
-        """未保存の音色ごとに扱いを尋ね、画面を閉じてよいかを返す。"""
+        """未保存のサウンドごとに扱いを尋ね、画面を閉じてよいかを返す。"""
         return self._finish_input() and all(
             self._confirm(document) for document in self._tabs.unsaved
         )
 
     def _confirm(self, document: Document) -> bool:
-        """未保存の変更があれば、その音色を示して扱いを尋ね、閉じてよいかを返す。"""
+        """未保存の変更があれば、そのサウンドを示して扱いを尋ね、閉じてよいかを返す。"""
         if not self._tabs.content(document).modified:
             return True
         if not self._activate(document):
@@ -1015,7 +1015,7 @@ class MainWindow(QMainWindow):
         self._lock.show_work(current)
 
     def _discard_all(self) -> bool:
-        """すべての音色の未保存の変更を捨て、最後に保存した内容に戻す。"""
+        """すべてのサウンドの未保存の変更を捨て、最後に保存した内容に戻す。"""
         return all([self._discard(document) for document in self._tabs.unsaved])
 
     def _discard(self, document: Document) -> bool:
@@ -1089,7 +1089,7 @@ class MainWindow(QMainWindow):
         stem = self._document.default_path.name.removesuffix(EXTENSION)
         extension = f".{options.format}"
         path = self._choose_destination(
-            "音声の書き出し",
+            "効果音の書き出し",
             self._folder("export_folder") / f"{stem}{extension}",
             extension,
             "Ogg Vorbis" if options.format == "ogg" else "WAV",
@@ -1149,7 +1149,7 @@ class MainWindow(QMainWindow):
             self.notify(f"{path.name} を書き出しました（{audio.sound.sample_rate} Hz）")
 
     def export_tone(self) -> None:
-        """RetroMusicMaster 用に、表示中のトーンを書き出す。"""
+        """RetroMusicMaster 用に、表示中の音色を書き出す。"""
         name = self.state.shown_tone
         if not name or not self._finish_input():
             return
@@ -1157,15 +1157,15 @@ class MainWindow(QMainWindow):
         if warnings:
             message = "\n\n".join(warning.message for warning in warnings)
             labels = ["このまま書き出す", "キャンセル"]
-            if self._ask("トーンの書き出しの確認", message, labels) != 0:
+            if self._ask("音色の書き出しの確認", message, labels) != 0:
                 return
-        # トーン名には、ファイル名に使えない文字も入る
+        # 音色名には、ファイル名に使えない文字も入る
         stem = re.sub(r'[<>:"/\\|?*]', "_", name)
         path = self._choose_destination(
-            f"トーン「{self.state.label(name)}」の書き出し",
+            f"音色「{self.state.label(name)}」の書き出し",
             self._folder("tone_folder") / f"{stem}{TONE_EXTENSION}",
             TONE_EXTENSION,
-            "トーン JSON",
+            "音色 JSON",
         )
         if path is None:
             return
@@ -1175,7 +1175,7 @@ class MainWindow(QMainWindow):
         except IssueError as error:
             self.notify(error.issues[0].message, warning=True)
         else:
-            self.notify(f"トーン「{self.state.label(name)}」を {path.name} に書き出しました")
+            self.notify(f"音色「{self.state.label(name)}」を {path.name} に書き出しました")
 
     # 編集
 
@@ -1230,12 +1230,12 @@ class MainWindow(QMainWindow):
         self.state.apply([{"op": "add_channel", "channel": {"segments": []}}], "チャンネルの追加")
 
     def edit_sound(self) -> None:
-        """音色全体の名前、メモ、音量、長さを、1 つの画面で変える。"""
+        """サウンド全体の名前、メモ、音量、長さを、1 つの画面で変える。"""
         if not self._finish_input():
             return
         dialog = SoundDialog(self, self.state)
         if dialog.exec() == QDialog.DialogCode.Accepted and (steps := dialog.operations()):
-            self.state.apply(steps, "音色の設定")
+            self.state.apply(steps, "サウンドの設定")
 
     def _undo(self) -> None:
         if self._finish_input():
@@ -1483,7 +1483,7 @@ class MainWindow(QMainWindow):
         self._file_label.setText(
             metrics.elidedText(name, Qt.TextElideMode.ElideMiddle, _NAME_WIDTH)
         )
-        self._file_label.setToolTip(str(self.path or "まだ保存していない音色です"))
+        self._file_label.setToolTip(str(self.path or "まだ保存していないサウンドです"))
         self._unsaved_mark.setVisible(self.state.modified)
         self.setWindowTitle(f"{name}{mark} - RetroSoundMaster")
         self._update_actions()
@@ -1500,7 +1500,7 @@ class MainWindow(QMainWindow):
         self._duplicate_action.setEnabled(not untouched and self._tabs.has_room)
         self._duplicate_action.setProperty(
             "off_reason",
-            "編集していない新しい音色です" if untouched else f"{MAXIMUM_EFFECTS} 個まで開いています",
+            "編集していない新しいサウンドです" if untouched else f"{MAXIMUM_EFFECTS} 個まで開いています",
         )
         self._close_action.setEnabled(not untouched or count > 1)
         for action in self._tab_actions:
@@ -1511,7 +1511,7 @@ class MainWindow(QMainWindow):
         target = "選んだ区間" if self._targets else "全体"
         self._set_keys(self._play_action, "Space", "再生を止めます" if active else f"{target}を再生します")
         self._stop_action.setEnabled(active)
-        # 新しく作った音色や、何も変えていない音色には、比べる音がない
+        # 新しく作ったサウンドや、何も変えていないサウンドには、比べる音がない
         original = state.original
         self._compare_action.setEnabled(
             original != state.settings and any(item["segments"] for item in original["channels"])

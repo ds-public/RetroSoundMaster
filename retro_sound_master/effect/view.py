@@ -35,7 +35,7 @@ def complete(settings: Settings) -> dict[str, Any]:
 
 
 def _written_form(tone: dict[str, Any], resolved: dict[str, Any]) -> dict[str, Any]:
-    """合成用に揃えたトーンを、編集ファイルの項目名に戻す。"""
+    """合成用に揃えた音色を、編集ファイルの項目名に戻す。"""
     result = {name: item for name, item in resolved.items() if name != "a4_speed"}
     if tone["source"] == "pcm":
         result["root_pitch"] = tone.get("root_pitch")
@@ -112,7 +112,7 @@ def compare(before: Settings, after: Settings) -> dict[str, list[Any]]:
 
 
 def _objects(settings: Settings) -> dict[str, dict[str, Any]]:
-    """場所ごとに、書かれている項目を返す。空の場所は音色全体を表す。"""
+    """場所ごとに、書かれている項目を返す。空の場所はサウンド全体を表す。"""
     result = {
         "": {name: settings[name] for name in ("name", "memo", "volume") if name in settings},
         **{f"tones.{name}": tone for name, tone in settings["tones"].items()},

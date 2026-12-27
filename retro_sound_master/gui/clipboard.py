@@ -1,6 +1,6 @@
-"""発音区間、トーン、変化曲線のコピー。画面のライブラリには依存しない。
+"""発音区間、音色、変化曲線のコピー。画面のライブラリには依存しない。
 
-コピーした内容はメモリーだけに置き、ほかの音色へも貼り付けられる。
+コピーした内容はメモリーだけに置き、ほかのサウンドへも貼り付けられる。
 """
 
 import re
@@ -30,7 +30,7 @@ class Row:
 
 @dataclass(frozen=True)
 class SegmentClip:
-    """コピーした区間と、それが使うトーン。"""
+    """コピーした区間と、それが使う音色。"""
 
     rows: tuple[Row, ...]
     tones: dict[str, dict[str, Any]]
@@ -83,7 +83,7 @@ def clip_segments(settings: Settings, selection: Sequence[str]) -> SegmentClip:
 
 
 def find_tone(settings: Settings, name: str, tone: dict[str, Any]) -> str | None:
-    """同じ音のトーンがあれば、その ID を返す。同じ ID のものを優先し、表示名の違いは問わない。"""
+    """同じ音の音色があれば、その ID を返す。同じ ID のものを優先し、表示名の違いは問わない。"""
     sound = resolve_tone(tone)
     names = [
         other
@@ -94,7 +94,7 @@ def find_tone(settings: Settings, name: str, tone: dict[str, Any]) -> str | None
 
 
 def paste_tone(settings: Settings, clip: ToneClip) -> tuple[str, list[dict[str, Any]]]:
-    """貼り付けたトーンの ID と、足りない場合に加える操作を返す。"""
+    """貼り付けた音色の ID と、足りない場合に加える操作を返す。"""
     names, steps = _place_tones(settings, {clip.name: clip.tone})
     return names[clip.name], steps
 
@@ -144,7 +144,7 @@ def paste_segments(
 def _place_tones(
     settings: Settings, tones: dict[str, dict[str, Any]]
 ) -> tuple[dict[str, str], list[dict[str, Any]]]:
-    """貼り付け先でのトーン ID と、足りないトーンを加える操作を返す。"""
+    """貼り付け先での音色 ID と、足りない音色を加える操作を返す。"""
     used = set(settings["tones"])
     names, steps = {}, []
     for name, tone in tones.items():

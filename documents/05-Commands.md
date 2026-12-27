@@ -13,23 +13,23 @@
 | `rsm edit <編集ファイル>` | 指定箇所だけを変更する | `--set <場所>=<値>`、`--operations <JSON>`、`--output <保存先>` |
 | `rsm check <編集ファイル>` | 保存せずに妥当性を調べる | |
 | `rsm analyze <編集ファイル>` | 合成結果の特徴を数値で返す | `--channel <ID>`、`--sections <数>`、`--interval <秒>` |
-| `rsm render <編集ファイル>` | 音声を書き出す | `--output <音声ファイル>`、`--rate <Hz>`、`--quality <0〜10>` |
-| `rsm import-sample <編集ファイル>` | PCM の素材を取り込む | `--tone <トーン ID>`、`--input <WAV>`、`--replace-source`、`--from <秒>`、`--to <秒>`、`--output <保存先>` |
-| `rsm export-tone <編集ファイル>` | RetroMusicMaster 向け JSON を書き出す | `--tone <トーン ID>`、`--output <JSON>` |
+| `rsm render <編集ファイル>` | 効果音を書き出す | `--output <効果音ファイル>`、`--rate <Hz>`、`--quality <0〜10>` |
+| `rsm import-sample <編集ファイル>` | PCM の素材を取り込む | `--tone <音色 ID>`、`--input <WAV>`、`--replace-source`、`--from <秒>`、`--to <秒>`、`--output <保存先>` |
+| `rsm export-tone <編集ファイル>` | RetroMusicMaster 向け JSON を書き出す | `--tone <音色 ID>`、`--output <JSON>` |
 | `rsm info [<対象>]` | 項目、範囲、初期値、接続方法、ひな型の一覧を返す | 対象は音源名など |
 | `rsm gui [<編集ファイル>]` | GUI を起動する | |
 | `rsm work begin\|note\|end` | AI の作業中に、GUI の操作を止める。詳細は [作業状態](#作業状態) | `<内容>`（`begin`、`note` で必須） |
 
-- `create` で `--input` を省略すると、GUI の新規作成と同じく、初期値の PSG・SSG のトーン1つと空のチャンネル1つを持つ設定にする。編集ファイルの名前は `.rsm.json` で終わる必要がある。
+- `create` で `--input` を省略すると、GUI の新規作成と同じく、初期値の PSG・SSG の音色1つと空のチャンネル1つを持つ設定にする。編集ファイルの名前は `.rsm.json` で終わる必要がある。
 - `show` は保存された設定をそのまま返す。`--target` を指定すると、省略された項目を初期値で補って、その場所の値を返す。
 - `show` は、PCM のサンプル本体を既定で省き、長さやサンプルレートなどの概要を返す。`--include-samples` を指定すると本体も返す。
-- `render` は、出力先の拡張子が `.wav` なら WAV、`.ogg` なら Ogg Vorbis とする。拡張子がなければ `.wav` を付けて書き出し、実際のファイル名を結果の `file` で返す。その他の拡張子はエラーとする。長さの指定も発音区間もない音色は書き出せない。
+- `render` は、出力先の拡張子が `.wav` なら WAV、`.ogg` なら Ogg Vorbis とする。拡張子がなければ `.wav` を付けて書き出し、実際のファイル名を結果の `file` で返す。その他の拡張子はエラーとする。長さの指定も発音区間もないサウンドは書き出せない。
 - `render` の `--rate` は22050、44100、48000から選び、既定は44100とする。`--quality` は Ogg 専用で、既定は6とする。WAV に指定した場合はエラーとする。
 - `render` の結果の `clipping` は、Ogg では圧縮後の音も調べた値とする。圧縮だけが原因の場合も `clipping` の警告を返す。Ogg の場合は、使った `quality` も返す。
-- `export-tone` は [トーン JSON の形式](08-ToneFormat.md) で書き出す。出力先に拡張子がなければ `.rtone.json` を付け、その他の拡張子はエラーとする。結果では、音源の種類を `source`、音高の有無を `pitch_mode` で返す。
+- `export-tone` は [音色 JSON の形式](08-ToneFormat.md) で書き出す。出力先に拡張子がなければ `.rtone.json` を付け、その他の拡張子はエラーとする。結果では、音源の種類を `source`、音高の有無を `pitch_mode` で返す。
 - `gui` は起動するだけとし、AI による画面の操作は行わない。画面を表示できた時点で結果を返し、画面はその後も残る。編集ファイルに誤りがある場合は、起動せずにエラーを返す。
 - `rsm --help` は使い方を、`rsm --version` はツール、合成エンジン、Python の版を返す。どちらも結果の形式は他のコマンドと同じとする。
-- `info` は、対象を省くと使い方の流れと対象の一覧を返す。対象は `effect`（音色の構造と変化曲線）、`example`（そのまま使える設定の例）、`analysis`（`analyze` の値の読み方と音作りの目安）、`operations`（`edit` の操作）と各音源名とする。
+- `info` は、対象を省くと使い方の流れと対象の一覧を返す。対象は `effect`（サウンドの構造と変化曲線）、`example`（そのまま使える設定の例）、`analysis`（`analyze` の値の読み方と音作りの目安）、`operations`（`edit` の操作）と各音源名とする。
 - 対話入力は待たない。
 
 ## 作業状態
@@ -82,16 +82,16 @@ AI の作業中は、GUI を暗くして人間の操作を止める。画面の�
 
 | 例 | 対象 |
 | --- | --- |
-| `volume` | 音色全体の音量 |
+| `volume` | サウンド全体の音量 |
 | `c1.volume` | チャンネル `c1` の音量 |
 | `s2.pitch` | 発音区間 `s2` の音程 |
-| `tones.lead.duty` | トーン `lead` の矩形波の幅 |
-| `tones.bell.operators.1.ratio` | トーン `bell` のオペレーター1の周波数比 |
-| `tones.organ.harmonics.3.level` | トーン `organ` の3番目の倍音の強さ |
+| `tones.lead.duty` | 音色 `lead` の矩形波の幅 |
+| `tones.bell.operators.1.ratio` | 音色 `bell` のオペレーター1の周波数比 |
+| `tones.organ.harmonics.3.level` | 音色 `organ` の3番目の倍音の強さ |
 
 - オペレーターと倍音は1から数える。
 - 変化曲線は、曲線全体を1つの値として置き換える。
-- 音色全体では `name`、`memo`、`duration`、`volume` だけを指定できる。トーンの名前と説明は、`tones.bell.name` と `tones.bell.memo` で変える。トーン、チャンネル、発音区間を丸ごと追加・削除する場合は、操作ファイルを使う。
+- サウンド全体では `name`、`memo`、`duration`、`volume` だけを指定できる。音色の名前と説明は、`tones.bell.name` と `tones.bell.memo` で変える。音色、チャンネル、発音区間を丸ごと追加・削除する場合は、操作ファイルを使う。
 
 ### `--set` による変更
 
@@ -124,11 +124,11 @@ rsm edit pickup.rsm.json --set s2.volume=0.5 --set s2.pitch=G6
 | `add_segment` | 発音区間を追加する | `channel`（ID）、`segment` |
 | `move_segment` | 発音区間を別のチャンネルへ移す | `id`、`channel`（ID） |
 | `remove` | チャンネルまたは発音区間を削除する | `id` |
-| `add_tone` | トーンを追加する | `name`、`tone` |
-| `copy_tone` | トーンを複製する | `from`、`to`、`segments`（複製したトーンに切り替える区間。省略可） |
-| `rename_tone` | トーン ID を変え、参照も更新する。表示用の名前は `set` で `name` を変える | `from`、`to` |
-| `remove_tone` | トーンを削除する。参照する区間がある場合はエラーとする | `name` |
-| `change_source` | トーンの音源を切り替える。`pcm` への切り替えはエラーとし、`import-sample` の使用を案内する | `tone`、`source` |
+| `add_tone` | 音色を追加する | `name`、`tone` |
+| `copy_tone` | 音色を複製する | `from`、`to`、`segments`（複製した音色に切り替える区間。省略可） |
+| `rename_tone` | 音色 ID を変え、参照も更新する。表示用の名前は `set` で `name` を変える | `from`、`to` |
+| `remove_tone` | 音色を削除する。参照する区間がある場合はエラーとする | `name` |
+| `change_source` | 音色の音源を切り替える。`pcm` への切り替えはエラーとし、`import-sample` の使用を案内する | `tone`、`source` |
 | `apply_template` | ひな型を適用する | `tone`、`template` |
 
 - すべての操作を適用した後の状態を検証する。1つでも失敗した場合は、何も変更しない。操作の適用に失敗した場合は、何番目の操作かを `operation` で示す。
@@ -145,9 +145,9 @@ rsm edit pickup.rsm.json --set s2.volume=0.5 --set s2.pitch=G6
 
 - 対応するサンプルレートは4,000〜192,000 Hz、ビット深度は8、16、24とする。
 - 10秒を超える素材はエラーとする。`--from` と `--to` で使う範囲を指定すると、その部分だけを取り込む。
-- `--tone` のトーンがない場合は PCM のトーンとして新しく作る。PCM 以外のトーンを指定した場合はエラーとし、`--replace-source` を指定すると PCM に切り替える。この場合、音源固有の設定と使えない曲線は、音源の切り替えと同じ規則で初期化・削除する。
-- PCM のトーンに取り込み直した場合は、前のサンプルに合わせた `start`、`end`、`loop`、`root_pitch` を初期値に戻す。
-- 新しい音色で PCM を使う場合は、`create` で区間のない編集ファイルを作り、`import-sample` でトーンを追加してから、`edit` で区間を加える。
+- `--tone` の音色がない場合は PCM の音色として新しく作る。PCM 以外の音色を指定した場合はエラーとし、`--replace-source` を指定すると PCM に切り替える。この場合、音源固有の設定と使えない曲線は、音源の切り替えと同じ規則で初期化・削除する。
+- PCM の音色に取り込み直した場合は、前のサンプルに合わせた `start`、`end`、`loop`、`root_pitch` を初期値に戻す。
+- 新しいサウンドで PCM を使う場合は、`create` で区間のない編集ファイルを作り、`import-sample` で音色を追加してから、`edit` で区間を加える。
 
 ## 結果の形式
 
@@ -169,7 +169,7 @@ rsm edit pickup.rsm.json --set s2.volume=0.5 --set s2.pitch=G6
 }
 ```
 
-- `edit` の `changed` は変わった値、`added` と `removed` は追加・削除したもの（`s3`、`tones.soft` など）を示す。省略された項目は初期値とみなして比べる。長さの変更などで音色の長さが変わった場合は、`duration` も含める。
+- `edit` の `changed` は変わった値、`added` と `removed` は追加・削除したもの（`s3`、`tones.soft` など）を示す。省略された項目は初期値とみなして比べる。長さの変更などでサウンドの長さが変わった場合は、`duration` も含める。
 - 書き込むコマンドは、保存したかどうかを `saved` で示す。`--dry-run` では `false` になる。
 
 失敗した場合は、見つかった誤りをまとめて返す。
@@ -212,15 +212,15 @@ rsm edit pickup.rsm.json --set s2.volume=0.5 --set s2.pitch=G6
 | --- | --- | --- |
 | `invalid_json` | JSON として読めない。行と位置を示す。項目名の重複も含む | 1 |
 | `unsupported_version` | 対応していない新しい版 | 1 |
-| `missing_field` | 必須項目がない。発音区間のない音色の書き出しも含む | 1 |
+| `missing_field` | 必須項目がない。発音区間のないサウンドの書き出しも含む | 1 |
 | `unknown_field` | 未知の項目。似た項目名を示す | 1 |
 | `invalid_type` | 値の種類が違う | 1 |
 | `out_of_range` | 範囲外の値や個数、選択肢にない値、使えない名前、順番の誤り。長さの指定がなく、余韻を含めて30秒を超える場合も含む | 1 |
 | `not_available_for_source` | その音源では使えない項目 | 1 |
-| `unknown_reference` | 存在しないトーンや ID | 1 |
+| `unknown_reference` | 存在しない音色や ID | 1 |
 | `duplicate_id` | ID の重複 | 1 |
 | `segment_overlap` | 同じチャンネル内の発音区間の重複 | 1 |
-| `tone_in_use` | 使用中のトーンの削除 | 1 |
+| `tone_in_use` | 使用中の音色の削除 | 1 |
 | `invalid_audio` | 取り込む WAV が対応していない形式、または壊れている | 1 |
 | `invalid_argument` | 引数の誤り | 2 |
 | `file_not_found`、`file_exists`、`read_failed`、`write_failed` | ファイルの読み書きの失敗 | 3 |

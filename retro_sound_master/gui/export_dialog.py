@@ -1,4 +1,4 @@
-"""ゲーム用音声の書き出しの設定。"""
+"""ゲーム用の効果音の書き出しの設定。"""
 
 from dataclasses import dataclass
 
@@ -40,7 +40,7 @@ class ExportDialog(QDialog):
     ) -> None:
         """problem には、Ogg を書き出せない場合の理由を渡す。"""
         super().__init__(parent)
-        self.setWindowTitle("音声の書き出し")
+        self.setWindowTitle("効果音の書き出し")
         self.setMinimumWidth(460)
         layout = QVBoxLayout(self)
         form = QFormLayout()

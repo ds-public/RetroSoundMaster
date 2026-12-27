@@ -1,4 +1,4 @@
-"""編集中の音色と、選択・消音の状態。
+"""編集中のサウンドと、選択・消音の状態。
 
 設定の変更は、コマンドと同じ操作（effect.editing）を通して行う。
 """
@@ -36,14 +36,14 @@ _RELOADED = "AI の更新の読み込み"
 
 @dataclass
 class Shown:
-    """1 つの音色の内容と、画面での状態。別の音色へ切り替えても、戻ったときに同じにする。"""
+    """1 つのサウンドの内容と、画面での状態。別のサウンドへ切り替えても、戻ったときに同じにする。"""
 
     settings: Settings
     saved: Settings
     original: Settings
     selection: tuple[str, ...] = ()
     shown_tone: str = ""
-    # トーンの表示を合わせ終えた、区間とトーン
+    # 音色の表示を合わせ終えた、区間と音色
     followed: tuple[str, str] | None = None
     muted: set[str] = field(default_factory=set)
     solo: set[str] = field(default_factory=set)
@@ -74,7 +74,7 @@ class Shown:
 class State(QObject):
     """画面の部品が共有する状態。変わったことをシグナルで知らせる。"""
 
-    # 別の音色に切り替えたとき。ほかのシグナルより先に出す
+    # 別のサウンドに切り替えたとき。ほかのシグナルより先に出す
     opened = Signal()
     settings_changed = Signal()
     selection_changed = Signal()
@@ -95,7 +95,7 @@ class State(QObject):
         self.shown_tone = ""
         # 長さを変えるときに、変化曲線も伸縮させるか
         self.stretch = True
-        # タブを切り替えても残し、別の音色へ貼り付けられるようにする
+        # タブを切り替えても残し、別のサウンドへ貼り付けられるようにする
         self.clipboard = Clipboard()
         self.history = History()
         self._followed: tuple[str, str] | None = None
@@ -143,7 +143,7 @@ class State(QObject):
         return self.complete["tones"][name]
 
     def label(self, name: str) -> str:
-        """トーンを選ぶ欄に示す文字列を返す。名前だけでは区別できないため、ID も添える。"""
+        """音色を選ぶ欄に示す文字列を返す。名前だけでは区別できないため、ID も添える。"""
         shown = tone_label(self.settings, name)
         return name if shown == name else f"{shown}（{name}）"
 
@@ -158,11 +158,11 @@ class State(QObject):
         return self.settings["tones"][name]
 
     def resolved_tone(self, name: str) -> dict[str, Any]:
-        """合成エンジンに渡す形のトーンを返す。"""
+        """合成エンジンに渡す形の音色を返す。"""
         return self._resolved[name]
 
     def usage(self, tone: str) -> int:
-        """トーンを使っている区間の数を返す。"""
+        """音色を使っている区間の数を返す。"""
         return sum(segment["tone"] == tone for segment in self.ordered())
 
     def ordered(self) -> list[dict[str, Any]]:
@@ -173,11 +173,11 @@ class State(QObject):
     # 設定の変更
 
     def open(self, settings: Settings) -> None:
-        """別の音色に切り替える。取り消しの記録と消音は引き継がない。"""
+        """別のサウンドに切り替える。取り消しの記録と消音は引き継がない。"""
         self.resume(Shown.opened(settings))
 
     def leave(self) -> Shown:
-        """別の音色を示す前に、今の状態を取り出す。"""
+        """別のサウンドを示す前に、今の状態を取り出す。"""
         return Shown(
             self.settings,
             self.saved,
@@ -305,7 +305,7 @@ class State(QObject):
             self.apply(steps, "区間の切り取り")
 
     def paste_segments(self, place: tuple[int, float] | None = None) -> bool:
-        """区間を、足りないトーンと一緒に加える。place は、チャンネルの位置と開始時刻。"""
+        """区間を、足りない音色と一緒に加える。place は、チャンネルの位置と開始時刻。"""
         clip = self.clipboard.segments
         if clip is None:
             return False
@@ -318,7 +318,7 @@ class State(QObject):
         message = f"{sum(len(row.segments) for row in clip.rows)} 個の区間を貼り付けました"
         tones = [step["name"] for step in steps if step["op"] == "add_tone"]
         if tones:
-            message += f"。加えたトーン: {'、'.join(self.label(name) for name in tones)}"
+            message += f"。加えた音色: {'、'.join(self.label(name) for name in tones)}"
         self.notified.emit(message)
         return True
 
@@ -327,19 +327,19 @@ class State(QObject):
         if name:
             self.clipboard.tone = ToneClip(name, self.settings["tones"][name])
             self.clipboard_changed.emit()
-            self.notified.emit(f"トーン「{self.label(name)}」をコピーしました")
+            self.notified.emit(f"音色「{self.label(name)}」をコピーしました")
 
     def paste_tone(self) -> bool:
-        """トーンを加えて、トーンの設定に示す。同じ音のトーンがあれば、加えずにそれを示す。"""
+        """音色を加えて、音色の設定に示す。同じ音の音色があれば、加えずにそれを示す。"""
         clip = self.clipboard.tone
         if clip is None:
             return False
         name, steps = paste_tone(self.settings, clip)
-        if steps and not self.apply(steps, "トーンの貼り付け"):
+        if steps and not self.apply(steps, "音色の貼り付け"):
             return False
         self.show_tone(name)
         done = "を貼り付けました" if steps else "と同じ音のため、加えていません"
-        self.notified.emit(f"トーン「{self.label(name)}」{done}")
+        self.notified.emit(f"音色「{self.label(name)}」{done}")
         return True
 
     def copy_curve(self, name: str) -> None:
@@ -393,14 +393,14 @@ class State(QObject):
             self.select(names[max(0, min(index, len(names) - 1))])
 
     def show_tone(self, name: str) -> None:
-        """区間の選択を変えずに、トーンの設定に表示するトーンを変える。"""
+        """区間の選択を変えずに、音色の設定に表示する音色を変える。"""
         if name != self.shown_tone:
             self.shown_tone = name
             self.selection_changed.emit()
 
     def _follow_tone(self) -> None:
         segment = self.segment
-        # 同じ区間を編集している間は、表示中のトーンを変えない
+        # 同じ区間を編集している間は、表示中の音色を変えない
         if segment and self._followed != (self.selected, segment["tone"]):
             self.shown_tone = segment["tone"]
             self._followed = (self.selected, segment["tone"])

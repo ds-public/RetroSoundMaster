@@ -41,7 +41,7 @@
 			return ( rising.length - 1 ) * rate / ( rising[ rising.length - 1 ] - rising[ 0 ] ) ;
 		}
 
-		// 音色として使う Web Audio API での読み込みを確かめる
+		// サウンドとして使う Web Audio API での読み込みを確かめる
 		async function checkBuffer( url )
 		{
 			const response = await fetch( url ) ;

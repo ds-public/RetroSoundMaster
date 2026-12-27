@@ -2,7 +2,7 @@
 	"format": "retro_sound_master",
 	"version": 2,
 	"duration": 23,
-	"memo": "BGM 用のトーンのひな型。区間はトーンの確認用で、1秒ごとに1トーンずつ鳴らす",
+	"memo": "BGM 用の音色のひな型。区間は音色の確認用で、1秒ごとに1音色ずつ鳴らす",
 	"tones": {
 		"lead_pulse": {
 			"source": "psg",

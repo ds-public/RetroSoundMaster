@@ -110,7 +110,7 @@ def analyze(options: Namespace) -> Outcome:
             details = {"value": options.channel, "allowed": known}
             raise SettingsError([Issue("unknown_reference", message, details)])
         if duration:
-            # 1つに絞っても、音色全体と同じ長さで調べる
+            # 1つに絞っても、サウンド全体と同じ長さで調べる
             settings = {**settings, "duration": duration, "channels": channels}
     sections = options.sections or _DEFAULT_SECTIONS
     if options.interval is not None:

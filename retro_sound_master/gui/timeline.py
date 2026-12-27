@@ -277,7 +277,7 @@ class _Canvas(QWidget):
             segment = self.segment_at(event.pos())
             if segment:
                 tip = (
-                    f"{segment['id']}　トーン: {self._state.label(segment['tone'])}\n"
+                    f"{segment['id']}　音色: {self._state.label(segment['tone'])}\n"
                     f"開始 {text.milliseconds(segment['start'])}、"
                     f"長さ {text.milliseconds(segment['length'])}\n"
                     f"音程 {text.segment_value('pitch', segment['pitch'])}"
@@ -605,7 +605,7 @@ class Timeline(QScrollArea):
         self.range_changed.emit()
 
     def _keep_scale(self) -> None:
-        """音色の長さや窓の幅が変わっても、区間の見える大きさを保つ。"""
+        """サウンドの長さや窓の幅が変わっても、区間の見える大きさを保つ。"""
         value = self._fitting_scale() / self._canvas.scale
         if self.range < 1:
             self._show_range(min(value, 1.0))

@@ -1,4 +1,4 @@
-"""トーンの設定。音源に応じた項目を表示し、編集する。"""
+"""音色の設定。音源に応じた項目を表示し、編集する。"""
 
 from collections.abc import Callable
 from pathlib import Path
@@ -77,7 +77,7 @@ class TonePanel(Panel):
     tips = TONE
 
     def __init__(self, state: State) -> None:
-        super().__init__(state, "トーンの設定", 440)
+        super().__init__(state, "音色の設定", 440)
         self.rebuild_now()
 
     def structure(self) -> object:
@@ -109,8 +109,8 @@ class TonePanel(Panel):
 
     def fill(self, layout: QVBoxLayout) -> None:
         form = create_form()
-        tones = self.selector("トーン", self._tone_options, lambda: self._name, self.state.show_tone)
-        form.addRow("トーン", row(tones, self._menu_button()))
+        tones = self.selector("音色", self._tone_options, lambda: self._name, self.state.show_tone)
+        form.addRow("音色", row(tones, self._menu_button()))
         layout.addLayout(form)
         if not self._name:
             return
@@ -158,7 +158,7 @@ class TonePanel(Panel):
     def _add_field(
         self, form: QFormLayout, key: str, field: Number | Choice | Flag, path: tuple[str, ...]
     ) -> None:
-        """1つの項目の入力欄を加える。path はトーンの中での場所。"""
+        """1つの項目の入力欄を加える。path は音色の中での場所。"""
         label = text.short_label(field)
 
         def read() -> Any:
@@ -210,7 +210,7 @@ class TonePanel(Panel):
         layout.addLayout(form)
         return box
 
-    # トーンの管理
+    # 音色の管理
 
     def _tone_options(self) -> list[tuple[str, str]]:
         return [(name, self.state.label(name)) for name in self.state.settings["tones"]]
@@ -220,12 +220,12 @@ class TonePanel(Panel):
         used = f"{count}区間で使用" if count else "どの区間でも使っていない"
         segment = self.state.segment
         if segment and segment["tone"] != self._name:
-            used += "。選択中の区間のトーンではない"
+            used += "。選択中の区間の音色ではない"
         return used
 
     def _menu_button(self) -> QToolButton:
         button = QToolButton()
-        button.setText("トーンの操作")
+        button.setText("音色の操作")
         button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         menu = QMenu(button)
         menu.addAction("追加…", self._add_tone)
@@ -246,36 +246,36 @@ class TonePanel(Panel):
 
     def _ask_name(self, title: str, name: str) -> str | None:
         entry, accepted = QInputDialog.getText(
-            self, title, "トーン ID（コマンドと区間の割り当てに使う名前）", QLineEdit.EchoMode.Normal, name
+            self, title, "音色 ID（コマンドと区間の割り当てに使う名前）", QLineEdit.EchoMode.Normal, name
         )
         return entry.strip() if accepted and entry.strip() else None
 
     def _add_tone(self) -> None:
-        name = self._ask_name("トーンの追加", new_tone_name(self.state, "tone"))
-        if name and self._operation("add_tone", "トーンの追加", name=name, tone={"source": "psg"}):
+        name = self._ask_name("音色の追加", new_tone_name(self.state, "tone"))
+        if name and self._operation("add_tone", "音色の追加", name=name, tone={"source": "psg"}):
             self.state.show_tone(name)
 
     def _copy_tone(self) -> None:
         source = self._name
-        name = self._ask_name("トーンの複製", new_tone_name(self.state, source))
+        name = self._ask_name("音色の複製", new_tone_name(self.state, source))
         if name and self.state.apply(
-            [{"op": "copy_tone", "from": source, "to": name}], "トーンの複製"
+            [{"op": "copy_tone", "from": source, "to": name}], "音色の複製"
         ):
             self.state.show_tone(name)
 
     def _rename_tone(self) -> None:
         source = self._name
-        name = self._ask_name("トーン ID の変更", source)
+        name = self._ask_name("音色 ID の変更", source)
         if name and self.state.apply(
-            [{"op": "rename_tone", "from": source, "to": name}], "トーン ID の変更"
+            [{"op": "rename_tone", "from": source, "to": name}], "音色 ID の変更"
         ):
             self.state.show_tone(name)
 
     def _remove_tone(self) -> None:
         if len(self.state.settings["tones"]) == 1:
-            self.state.failed.emit("最後のトーンは削除できません")
+            self.state.failed.emit("最後の音色は削除できません")
             return
-        self._operation("remove_tone", "トーンの削除", name=self._name)
+        self._operation("remove_tone", "音色の削除", name=self._name)
 
     def _change_source(self, source: str) -> None:
         if source == "pcm":
@@ -489,7 +489,7 @@ class TonePanel(Panel):
         self._set("loop", {"start": start} if enabled else None, "ループの切り替え")
 
     def _import_sample(self) -> None:
-        """WAV を選んで取り込む。PCM 以外のトーンは、同時に PCM へ切り替える。"""
+        """WAV を選んで取り込む。PCM 以外の音色は、同時に PCM へ切り替える。"""
         name, _ = FileDialog.getOpenFileName(self, "取り込む WAV を選ぶ", "", "WAV (*.wav)")
         if not name:
             return

@@ -1,4 +1,4 @@
-"""選択した区間と、そのトーンの設定。"""
+"""選択した区間と、その音色の設定。"""
 
 from collections.abc import Callable
 from typing import Any
@@ -35,9 +35,6 @@ from retro_sound_master.gui.editors import (
 )
 from retro_sound_master.gui.state import State
 from retro_sound_master.gui.tips import SEGMENT, Entry, describe
-
-# 「22050（トーン）」のような、薄く示すトーンの値が収まる幅
-_EDITOR_WIDTH = 106
 
 
 def create_form() -> QFormLayout:
@@ -164,7 +161,7 @@ class Panel(QScrollArea):
         editor = number_editor(
             name, field, read, write, self.state.failed.emit, unit, factor, empty
         )
-        editor.setFixedWidth(_EDITOR_WIDTH)
+        editor.setFixedWidth(88)
         self.bind(editor.refresh)
         return editor
 
@@ -213,9 +210,9 @@ class Panel(QScrollArea):
         form.addRow(title, line)
 
     def _edit_name(self, path: str, current: str) -> None:
-        name = ask_name(self, "トーンの名前", current)
+        name = ask_name(self, "音色の名前", current)
         if name is not None and name != current:
-            self.state.set_name(path, name, "トーンの名前")
+            self.state.set_name(path, name, "音色の名前")
 
     def _edit_memo(self, path: str, current: str) -> None:
         memo = ask_memo(self, current)
@@ -265,9 +262,9 @@ class SegmentPanel(Panel):
         for name in ("pitch", "volume", *OVERRIDES[source]):
             label = {"pitch": "音程", "volume": "音量"}.get(name) or text.OVERRIDE_NAMES[name]
             form.addRow(label, self._value_row(name, label, source))
-        tones = self.selector("使うトーン", self._tone_options, lambda: self._read("tone"), self._set_tone)
-        separate = button_of("別のトーンにする", self._separate_tone)
-        form.addRow("使うトーン", row(tones, separate))
+        tones = self.selector("使う音色", self._tone_options, lambda: self._read("tone"), self._set_tone)
+        separate = button_of("別の音色にする", self._separate_tone)
+        form.addRow("使う音色", row(tones, separate))
         self.memo(
             form,
             lambda: f"{self.state.selected}.memo",
@@ -285,7 +282,7 @@ class SegmentPanel(Panel):
         count = len(self.state.selection)
         if count < 2:
             return self.state.selected or ""
-        return f"{self.state.selected}（{count}区間を選択中。トーンの変更だけは全部に効く）"
+        return f"{self.state.selected}（{count}区間を選択中。音色の変更だけは全部に効く）"
 
     def _value_row(self, name: str, label: str, source: str) -> QWidget:
         if isinstance(self._read(name), dict):
@@ -301,7 +298,7 @@ class SegmentPanel(Panel):
                 self.state.set_value(path, value, label)
 
         def read() -> Any:
-            # 書かれていない項目は空欄にし、トーンの設定の値を薄く示す
+            # 書かれていない項目は空欄にし、音色の設定の値を薄く示す
             written = self.state.written_segment or {}
             return written.get(name) if inherited else self._read(name)
 
@@ -309,7 +306,7 @@ class SegmentPanel(Panel):
             editor = ValueEditor(
                 label, read, write, parse_pitch, _pitch_text, self.state.failed.emit
             )
-            editor.setFixedWidth(_EDITOR_WIDTH)
+            editor.setFixedWidth(88)
             self.bind(editor.refresh)
             return row(editor, self.label(lambda: _pitch_hint(read())))
         if inherited:
@@ -322,10 +319,10 @@ class SegmentPanel(Panel):
                 lambda value: "" if value is None else plain(value),
                 self.state.failed.emit,
             )
-            editor.setFixedWidth(_EDITOR_WIDTH)
+            editor.setFixedWidth(88)
 
             def refresh() -> None:
-                editor.setPlaceholderText(f"{plain(self._read(name))}（トーン）")
+                editor.setPlaceholderText(f"{plain(self._read(name))}（音色）")
                 editor.refresh()
 
             self.bind(refresh)
@@ -369,8 +366,8 @@ class SegmentPanel(Panel):
                     operations.append({"op": "unset", "path": f"{identifier}.{name}"})
                     removed.append(f"{identifier} の{text.OVERRIDE_NAMES[name]}")
             operations.append({"op": "set", "path": f"{identifier}.tone", "value": tone})
-        if self.state.apply(operations, "使うトーンの変更") and removed:
-            message = f"このトーンの音源で使えない項目を削除しました: {'、'.join(removed)}"
+        if self.state.apply(operations, "使う音色の変更") and removed:
+            message = f"この音色の音源で使えない項目を削除しました: {'、'.join(removed)}"
             self.state.notified.emit(message)
 
     def _separate_tone(self) -> None:
@@ -379,7 +376,7 @@ class SegmentPanel(Panel):
             self.state.complete[item]["tone"] == name for item in self.state.selection
         )
         if not others:
-            self.state.notified.emit(f"トーン「{name}」は、ほかの区間では使われていません")
+            self.state.notified.emit(f"音色「{name}」は、ほかの区間では使われていません")
             return
         selected = [
             item for item in self.state.selection if self.state.complete[item]["tone"] == name
@@ -393,12 +390,12 @@ class SegmentPanel(Panel):
                     "segments": selected,
                 }
             ],
-            "別のトーンにする",
+            "別の音色にする",
         )
 
 
 def new_tone_name(state: State, base: str) -> str:
-    """既存のトーンと重ならない名前を返す。"""
+    """既存の音色と重ならない名前を返す。"""
     number = 2
     while f"{base}_{number}" in state.settings["tones"]:
         number += 1

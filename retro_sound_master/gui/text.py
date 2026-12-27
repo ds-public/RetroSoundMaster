@@ -96,7 +96,7 @@ def short_pitch(value: Any) -> str:
 
 
 def field_value(name: str, field: Field, value: Any) -> str:
-    """トーンの項目の値を、単位を付けて返す。"""
+    """音色の項目の値を、単位を付けて返す。"""
     if value is None:
         return "なし"
     if isinstance(field, Flag):

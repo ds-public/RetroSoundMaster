@@ -18,7 +18,7 @@
 			<ul>
 				<li><a href="index.html" aria-current="page">はじめに</a></li>
 				<li><a href="gui.html">画面で音を直す</a></li>
-				<li><a href="ai.html">AI に音色を頼む</a></li>
+				<li><a href="ai.html">AI にサウンドを頼む</a></li>
 				<li><a href="commands.html">AI 向けのコマンド</a></li>
 				<li><a href="export.html">書き出す</a></li>
 				<li><a href="samples.html">サンプルを聴く</a></li>
@@ -28,16 +28,16 @@
 		</nav>
 		<main>
 			<h1>はじめに</h1>
-			<p>Retro Sound Master は、レトロ風ゲームの音色を作るツールです。Retro Music Master で使う、BGM 用のトーンも作れます。</p>
-			<p>基本の使い方は、<strong>AI が音色を作り、人間が手直しする</strong>ことです。AI は専用のコマンドで音を作り、人間は画面で聴きながら、気になるところを直します。もちろん、最初から人間が画面だけで作ることもできます。</p>
+			<p>Retro Sound Master は、レトロ風ゲームのサウンドを作るツールです。Retro Music Master で使う、BGM 用の音色も作れます。</p>
+			<p>基本の使い方は、<strong>AI がサウンドを作り、人間が手直しする</strong>ことです。AI は専用のコマンドで音を作り、人間は画面で聴きながら、気になるところを直します。もちろん、最初から人間が画面だけで作ることもできます。</p>
 			<figure>
-			<a href="images/window.png"><img src="images/window.png" alt="音色を開いた主画面。左に時間軸と変化曲線、右に区間とトーンの設定が並ぶ"></a>
-			<figcaption>主画面。サンプルの音色を 3 つ開き、「treasure」を表示したところ</figcaption>
+			<a href="images/window.png"><img src="images/window.png" alt="サウンドを開いた主画面。左に時間軸と変化曲線、右に区間と音色の設定が並ぶ"></a>
+			<figcaption>主画面。サンプルのサウンドを 3 つ開き、「treasure」を表示したところ</figcaption>
 			</figure>
 			<h2 id="flow">作業の流れ</h2>
 			<ol>
-				<li><strong>AI に頼む。</strong> どのような音が欲しいかを伝えると、AI がコマンドで音色を作ります。<a href="ai.html">AI に音色を頼む</a></li>
-				<li><strong>人間が聴いて直す。</strong> 画面で再生し、長さ、音程、音量、トーンを直します。<a href="gui.html">画面で音を直す</a></li>
+				<li><strong>AI に頼む。</strong> どのような音が欲しいかを伝えると、AI がコマンドでサウンドを作ります。<a href="ai.html">AI にサウンドを頼む</a></li>
+				<li><strong>人間が聴いて直す。</strong> 画面で再生し、長さ、音程、音量、音色を直します。<a href="gui.html">画面で音を直す</a></li>
 				<li><strong>必要なら、もう一度 AI に頼む。</strong> 保存してから続きを頼みます。AI の変更は、開いている画面に自動で反映されます。</li>
 				<li><strong>書き出す。</strong> ゲームで使う WAV や Ogg にします。<a href="export.html">書き出す</a></li>
 			</ol>
@@ -52,17 +52,18 @@
 			<p>フォルダを移動した場合と、Python を更新した場合は、<code>setup.bat</code> をもう一度実行してください。</p>
 			<h2 id="start">起動</h2>
 			<p><code>rsm-gui.bat</code> をダブルクリックすると、画面が開きます。編集ファイル（<code>.rsm.json</code>）を <code>rsm-gui.bat</code> へドラッグすると、そのファイルを開きます。</p>
-			<h2 id="structure">音色の組み立て</h2>
+			<h2 id="structure">サウンドの組み立て</h2>
 			<div class="table">
 				<table>
 					<thead>
 						<tr><th>名前</th><th>内容</th></tr>
 					</thead>
 					<tbody>
-						<tr><td>音色</td><td>1 つの編集ファイルで作る音の全体。ゲームの効果音などに使う</td></tr>
+						<tr><td>サウンド</td><td>1 つの編集ファイルで作る音の全体</td></tr>
+						<tr><td>効果音</td><td>サウンドから書き出した、ゲームで使う WAV か Ogg のファイル</td></tr>
 						<tr><td>編集ファイル</td><td>音の設計図。<code>.rsm.json</code> で保存し、後から何度でも直せる。ゲームには入れない</td></tr>
-						<tr><td>トーン</td><td>音色の中で区間を鳴らす、音の素材。Retro Music Master では「音色」と呼ぶ。PSG・SSG、4 種類の FM、波形メモリ、加算合成、PCM の 8 種類の音源から選ぶ</td></tr>
-						<tr><td>発音区間</td><td>いつ、どの高さで、どのトーンを鳴らすか。長さを持つ箱として時間軸に並べる</td></tr>
+						<tr><td>音色</td><td>サウンドの中で区間を鳴らす、音の素材。Retro Music Master の「音色」と同じもの。PSG・SSG、4 種類の FM、波形メモリ、加算合成、PCM の 8 種類の音源から選ぶ</td></tr>
+						<tr><td>発音区間</td><td>いつ、どの高さで、どの音色を鳴らすか。長さを持つ箱として時間軸に並べる</td></tr>
 						<tr><td>チャンネル</td><td>発音区間を並べる行。同じ行の中では重ねられないため、重ねる音は別のチャンネルに置く</td></tr>
 						<tr><td>変化曲線</td><td>1 つの発音区間の中で、音程や音量などを変える線</td></tr>
 					</tbody>

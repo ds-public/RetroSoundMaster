@@ -66,7 +66,7 @@ def apply_values(settings: Settings, values: list[tuple[str, Any]]) -> Settings:
 def import_sample(
     settings: Settings, tone: str, sample: dict[str, Any], replace: bool
 ) -> Settings:
-    """取り込んだサンプルをトーンに設定し、検証した設定を返す。"""
+    """取り込んだサンプルを音色に設定し、検証した設定を返す。"""
     editor = _Editor(settings)
     editor.import_sample(tone, sample, replace)
     return editor.finish()
@@ -182,13 +182,13 @@ class _Editor:
     def _tone(self, name: str) -> dict[str, Any]:
         tones = self._settings["tones"]
         if name not in tones:
-            message = f"トーン「{name}」がありません。"
+            message = f"音色「{name}」がありません。"
             raise _error("unknown_reference", message, value=name, allowed=list(tones))
         return tones[name]
 
     def _check_new_tone(self, name: str) -> None:
         if name in self._settings["tones"]:
-            message = f"トーン「{name}」はすでにあります。"
+            message = f"音色「{name}」はすでにあります。"
             raise _error("duplicate_id", message, value=name)
 
     def _locate(self, path: str) -> tuple[Any, Any]:
@@ -212,7 +212,7 @@ class _Editor:
                 message = "変化曲線は、曲線全体を1つの値として指定してください。"
                 raise _error("unknown_reference", message, path=path)
         elif names[0] == "tones":
-            message = "トーンの追加や置き換えには、add_tone などの操作を使ってください。"
+            message = "音色の追加や置き換えには、add_tone などの操作を使ってください。"
             raise _error("unknown_reference", message, path=path)
         source = target.get("source")
         for index, name in enumerate(names):
@@ -354,7 +354,7 @@ class _Editor:
         self._tone(name)
         users = [segment["id"] for segment in self._users(name)]
         if users:
-            message = f"トーン「{name}」は使用中のため削除できません（{'、'.join(users)}）。"
+            message = f"音色「{name}」は使用中のため削除できません（{'、'.join(users)}）。"
             raise _error("tone_in_use", message, value=name, segments=users)
         del self._settings["tones"][name]
 
@@ -421,7 +421,7 @@ class _Editor:
         else:
             source = tones[tone]["source"]
             message = (
-                f"トーン「{tone}」の音源は {source} です。PCM に切り替える場合は"
+                f"音色「{tone}」の音源は {source} です。PCM に切り替える場合は"
                 " --replace-source を指定してください。"
             )
             raise _error("not_available_for_source", message, value=tone)
@@ -463,7 +463,7 @@ def _operation(
 
 _SEGMENT_ID = Parameter("発音区間の識別子")
 _CHANNEL_ID = Parameter("チャンネルの識別子")
-_TONE_NAME = Parameter("トーン ID")
+_TONE_NAME = Parameter("音色 ID")
 
 OPERATIONS: dict[str, Operation] = {
     "set": _operation(
@@ -503,24 +503,24 @@ OPERATIONS: dict[str, Operation] = {
         id=Parameter("チャンネルまたは発音区間の識別子"),
     ),
     "add_tone": _operation(
-        "トーンを追加する", _Editor.add_tone, name=_TONE_NAME, tone=Parameter("トーン", dict)
+        "音色を追加する", _Editor.add_tone, name=_TONE_NAME, tone=Parameter("音色", dict)
     ),
     "copy_tone": _operation(
-        "トーンを複製する",
+        "音色を複製する",
         _Editor.copy_tone,
-        from_=Parameter("元のトーン ID"),
-        to=Parameter("新しいトーン ID"),
-        segments=Parameter("複製したトーンに切り替える発音区間の識別子", list, ()),
+        from_=Parameter("元の音色 ID"),
+        to=Parameter("新しい音色 ID"),
+        segments=Parameter("複製した音色に切り替える発音区間の識別子", list, ()),
     ),
     "rename_tone": _operation(
-        "トーン ID を変え、参照も更新する。表示用の名前は、set で name を変える",
+        "音色 ID を変え、参照も更新する。表示用の名前は、set で name を変える",
         _Editor.rename_tone,
-        from_=Parameter("元のトーン ID"),
-        to=Parameter("新しいトーン ID"),
+        from_=Parameter("元の音色 ID"),
+        to=Parameter("新しい音色 ID"),
     ),
-    "remove_tone": _operation("使われていないトーンを削除する", _Editor.remove_tone, name=_TONE_NAME),
+    "remove_tone": _operation("使われていない音色を削除する", _Editor.remove_tone, name=_TONE_NAME),
     "change_source": _operation(
-        "トーンの音源を切り替える",
+        "音色の音源を切り替える",
         _Editor.change_source,
         tone=_TONE_NAME,
         source=Parameter("音源の種類"),

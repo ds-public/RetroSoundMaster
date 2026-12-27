@@ -1,4 +1,4 @@
-"""トーン JSON の書き出しを確かめる。"""
+"""音色 JSON の書き出しを確かめる。"""
 
 import json
 from pathlib import Path
@@ -104,7 +104,7 @@ def test_segment_override_is_excluded():
     document, warnings = exported({"source": "psg", "duty": 25}, duty=10)
     assert document["tone"]["duty"] == 25
     assert warnings == ["segment_override_excluded"]
-    # 音程と音量の変化は、もともとトーンに含まれないため警告しない
+    # 音程と音量の変化は、もともと音色に含まれないため警告しない
     assert exported({"source": "psg"}, volume=0.5, pitch=300)[1] == []
 
 
