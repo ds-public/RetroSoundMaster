@@ -14,7 +14,7 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtCore import QEventLoop, QPoint, QPointF, QRect, QSettings, QSize, Qt, QTimer
-from PySide6.QtGui import QAction, QIcon, QScreen
+from PySide6.QtGui import QAction, QColor, QIcon, QPalette, QScreen
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QInputDialog, QLabel, QMessageBox, QTabBar, QToolBar, QToolButton
 from retro_synth.algorithms import algorithm_numbers, find_algorithm
@@ -22,7 +22,7 @@ from retro_synth.algorithms import algorithm_numbers, find_algorithm
 from retro_sound_master.effect.document import validate
 from retro_sound_master.effect.synthesis import _control, synthesize
 from retro_sound_master.files.effect_file import format_json, load_effect
-from retro_sound_master.gui import main_window, text
+from retro_sound_master.gui import main_window, text, theme
 from retro_sound_master.gui.app import ICON
 from retro_sound_master.gui.curve_view import CurveView
 from retro_sound_master.gui.curves import curve_line, to_octave
@@ -729,6 +729,33 @@ def test_range_is_kept_while_editing(create, effect_file):
     scale = window._timeline._canvas.scale
     window.state.set_value("s2.start", 0.8, "開始")
     assert window._timeline._canvas.scale == pytest.approx(scale)
+
+
+def test_accent_is_kept_in_the_background(application, monkeypatch):
+    """暗い配色で前面にない窓の強調色が背景と同じ色になっても、前面にあるときの色で示す。"""
+    groups, roles = QPalette.ColorGroup, QPalette.ColorRole
+    shown = []
+
+    class Application:
+        @staticmethod
+        def palette():
+            palette = QPalette()
+            for role in (roles.Accent, roles.Highlight):
+                palette.setColor(groups.Active, role, QColor("#4cc2ff"))
+                palette.setColor(groups.Inactive, role, QColor("#1e1e1e"))
+            return palette
+
+        setPalette = shown.append
+
+    monkeypatch.setattr(theme, "QApplication", Application)
+    monkeypatch.setattr(theme, "is_dark", lambda: True)
+    theme.keep_accent()
+    for role in (roles.Accent, roles.Highlight):
+        assert shown[-1].color(groups.Inactive, role) == QColor("#4cc2ff")
+    # 明るい配色では、標準の配色に戻すだけにする
+    monkeypatch.setattr(theme, "is_dark", lambda: False)
+    theme.keep_accent()
+    assert len(shown) == 3 and shown[-1] == QPalette()
 
 
 def test_theme(create, monkeypatch):

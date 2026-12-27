@@ -77,7 +77,7 @@ from retro_sound_master.gui.preview import Preview, audible_channels, only_segme
 from retro_sound_master.gui.qt_dialogs import FileDialog
 from retro_sound_master.gui.renderer import Renderer
 from retro_sound_master.gui.state import Shown, State
-from retro_sound_master.gui.theme import apply_theme, is_dark, unsaved_style
+from retro_sound_master.gui.theme import apply_theme, is_dark, keep_accent, unsaved_style
 from retro_sound_master.gui.timeline import MAXIMUM_RANGE, RANGE_STEP, Timeline
 from retro_sound_master.gui.tips import SAMPLE_RATE, SWITCH, TOP, Tips, describe, describe_menus
 from retro_sound_master.gui.tone_panel import TonePanel
@@ -154,7 +154,10 @@ class MainWindow(QMainWindow):
         self._timeline.menu_requested.connect(self._show_segment_menu)
         self._timeline.range_changed.connect(self._show_range)
         self._show_range()
-        QApplication.styleHints().colorSchemeChanged.connect(self._show_theme)
+        hints = QApplication.styleHints()
+        hints.colorSchemeChanged.connect(self._show_theme)
+        # 部品の色が変わり終えてから行う
+        hints.colorSchemeChanged.connect(keep_accent, Qt.ConnectionType.QueuedConnection)
         self._show_theme()
         self._watcher = QTimer(self)
         self._watcher.setInterval(_POLL)
