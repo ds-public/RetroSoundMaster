@@ -24,6 +24,7 @@ from retro_sound_master.gui import tips
 from retro_sound_master.gui.export_dialog import ExportDialog, ExportSettings
 from retro_sound_master.gui.help import AboutDialog, LicenseDialog
 from retro_sound_master.gui.main_window import MainWindow
+from retro_sound_master.gui.sound_dialog import SoundDialog
 from retro_sound_master.gui.tips import Tips, message
 from retro_sound_master.issues import Issue, LibraryError
 from retro_sound_master.software import load_software
@@ -128,6 +129,7 @@ def test_dialogs(window):
         ExportDialog(window, settings, problem),
         AboutDialog(window, load_software()),
         LicenseDialog(window, load_software()),
+        SoundDialog(window, window.state),
     ]
     for dialog in dialogs:
         assert [row for row in missing(dialog) if row != ("QLineEdit", "")] == []
@@ -168,7 +170,7 @@ def test_range_and_mistake(window):
     volume.setText("5")
     volume.setModified(True)
     assert not volume.commit()
-    assert message(volume).startswith("⚠ 0〜1 の範囲") and "効果音全体の音量" in message(volume)
+    assert message(volume).startswith("⚠ 0〜1 の範囲") and "音色全体の音量" in message(volume)
     volume.setText("0.5")
     volume.setModified(True)
     assert volume.commit() and "⚠" not in message(volume)

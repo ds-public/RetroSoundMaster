@@ -1,39 +1,39 @@
-# 14 AI 向け音色作成マニュアル
+# 14 AI 向けトーン作成マニュアル
 
-AI がコマンドだけで BGM 用の音色を作り、RetroMusicMaster に登録するための手順書。通常の作業は、この文書だけで完結する。`rsm info` や他の仕様書は、ここにない項目を使うときだけ読む。
+AI がコマンドだけで BGM 用のトーンを作り、RetroMusicMaster に登録するための手順書。通常の作業は、この文書だけで完結する。`rsm info` や他の仕様書は、ここにない項目を使うときだけ読む。
 
-効果音の作成は対象外とする。効果音では `rsm info` を起点にする。
+トーンは、RetroMusicMaster で「音色」と呼ぶもので、`.rtone.json` に書き出して渡す。ゲームの SE などに使う、編集ファイル全体の音色の作成は対象外とする。その場合は `rsm info` を起点にする。
 
 ## 先にプリセットを探す
 
-音色を作る前に、次の順で索引を検索する。索引がない場合は次へ進む。
+トーンを作る前に、次の順で索引を検索する。索引がない場合は次へ進む。
 
 1. `RetroMusicMaster/preset_tones/preset_tones.json`
 2. `RetroSoundMaster/preset_tones/preset_tones.json`
 
-使える音色は、そのまま `rmm import-tone` で登録する。曲のフォルダの `tones` にコピーされるため、手作業でのコピーは要らない。
+使えるトーンは、そのまま `rmm import-tone` で登録する。曲のフォルダの `tones` にコピーされるため、手作業でのコピーは要らない。
 
 ```powershell
 $rsm = "D:\Development\RetroSoundMaster"
 $rmm = "D:\Development\RetroMusicMaster"
 $song = "$rmm\Output\town\town"
 
-# 1行が1音色なので、用途や特徴の語で絞り込める
+# 1行が1トーンなので、用途や特徴の語で絞り込める
 Select-String -Path "$rsm\preset_tones\preset_tones.json" -Pattern "町" -Encoding utf8
 
 & "$rmm\rmm.bat" import-tone "$song.rmm.json" --revision 1 --input "$rsm\preset_tones\PSG\lead_pulse.rtone.json" --input "$rsm\preset_tones\Wave\bass_triangle.rtone.json"
 ```
 
-値を少し直せば使える場合は、索引の `edit_source` にある編集ファイルから、次の手順で作る。合うものがない音色だけを新しく作る。索引の項目と管理の規則は [開発方針](../AGENTS.md#プリセット音色) に示す。
+値を少し直せば使える場合は、索引の `edit_source` にある編集ファイルから、次の手順で作る。合うものがないトーンだけを新しく作る。索引の項目と管理の規則は [開発方針](../AGENTS.md#プリセットトーン) に示す。
 
 ## 最短手順
 
-プリセットをそのまま使わない音色について行う。
+プリセットをそのまま使わないトーンについて行う。
 
-1. 下の[ひな型](#ひな型)から、曲に必要な音色を選ぶ。
+1. 下の[ひな型](#ひな型)から、曲に必要なトーンを選ぶ。
 2. ひな型を曲のフォルダへ `曲名.rsm.json` として複製し、曲に合わせて値を直す。
 3. `rsm analyze` で確かめる。
-4. 使う音色だけを `rsm export-tone` で書き出す。
+4. 使うトーンだけを `rsm export-tone` で書き出す。
 5. `rmm import-tone` でまとめて登録する。
 
 PowerShell での例を示す。先頭の4行だけを曲に合わせて変える。曲（`.rmm.json`）は、先に `rmm create` で作っておく。
@@ -47,25 +47,25 @@ $tones = "lead_pulse", "pad_soft", "bass_fm", "kick", "snare", "hat_closed"
 # ひな型を複製しながら、値を直す
 & "$rsm\rsm.bat" edit "$rsm\preset_tones\bgm_tones.rsm.json" --output "$song.rsm.json" --set tones.lead_pulse.duty=12.5 --set tones.pad_soft.envelope.attack=0.1
 
-# 1行が1音色になる。並びはひな型の表と同じ
+# 1行が1トーンになる。並びはひな型の表と同じ
 & "$rsm\rsm.bat" analyze "$song.rsm.json" --sections 23
 
-# 使う音色だけを書き出し、まとめて登録する
+# 使うトーンだけを書き出し、まとめて登録する
 $out = "$rmm\ai_temporary\tones\$( Split-Path $song -Leaf )"
 New-Item -ItemType Directory -Force $out | Out-Null
 $inputs = foreach( $tone in $tones ) { & "$rsm\rsm.bat" export-tone "$song.rsm.json" --tone $tone --output "$out\$tone" --force | Out-Null ; "--input" ; "$out\$tone.rtone.json" }
 & "$rmm\rmm.bat" import-tone "$song.rmm.json" --revision 1 @inputs
 ```
 
-- `rsm edit` を実行すると、RetroSoundMaster の画面は操作できなくなる。音色を作り終えたときと中断するときは、`& "$rsm\rsm.bat" work end` で戻す。
+- `rsm edit` を実行すると、RetroSoundMaster の画面は操作できなくなる。トーンを作り終えたときと中断するときは、`& "$rsm\rsm.bat" work end` で戻す。
 - 値を直さない場合も `--set` か `--operations` が必要になる。そのまま使うときは、ファイルを複製する。
 - `--revision` には、直前の `rmm` の結果にある `revision` を渡す。
-- 音色 ID は、書き出したファイル名（`lead_pulse` など）になる。
-- 画面に示す名前と説明は、音色の `name` と `memo` で決まる。新しく作った音色や役割を変えた音色には、`--set tones.lead_pulse.name=主旋律 --set tones.lead_pulse.memo=明るい矩形波` のように日本語で付ける。
-- 登録すると、曲のフォルダの `tones` に音色が複製される。`build` に書き出したファイルは残さなくてよい。
-- `曲名.rsm.json` は音色の編集元になるため、曲と一緒に残す。
+- トーン ID は、書き出したファイル名（`lead_pulse` など）になる。
+- 画面に示す名前と説明は、トーンの `name` と `memo` で決まる。新しく作ったトーンや役割を変えたトーンには、`--set tones.lead_pulse.name=主旋律 --set tones.lead_pulse.memo=明るい矩形波` のように日本語で付ける。
+- 登録すると、曲のフォルダの `tones` にトーンが複製される。`build` に書き出したファイルは残さなくてよい。
+- `曲名.rsm.json` はトーンの編集元になるため、曲と一緒に残す。
 
-### 登録した音色を直す
+### 登録したトーンを直す
 
 `曲名.rsm.json` を直して書き出し直し、`--replace` を付けて登録する。トラックへの割り当ては変わらない。
 
@@ -81,7 +81,7 @@ $inputs = foreach( $tone in $tones ) { & "$rsm\rsm.bat" export-tone "$song.rsm.j
 
 音量は、`rmm import-tone` が返す `level_db`（C4 を最大の強さで鳴らした値）である。
 
-| 音色 ID | 音源 | 用途と特徴 | 音量（dB） |
+| トーン ID | 音源 | 用途と特徴 | 音量（dB） |
 | --- | --- | --- | --- |
 | `lead_pulse` | `psg` | 主旋律。明るく細めの矩形波 | -11.7 |
 | `lead_square` | `psg` | 主旋律。丸く太い矩形波 | -5.9 |
@@ -135,7 +135,7 @@ $inputs = foreach( $tone in $tones ) { & "$rsm\rsm.bat" export-tone "$song.rsm.j
 | ノイズを低く、重くする | `noise_rate` を下げる |
 | 長い音を揺らす | `vibrato` の `depth` を 0.1〜0.3、`delay` を 0.25〜0.5 にする |
 
-音程の動き、強弱、フレーズごとの変化は音色に含まれない。RetroMusicMaster の音符と変化曲線（`add_vibrato`、`add_slide` など）で付ける。
+音程の動き、強弱、フレーズごとの変化はトーンに含まれない。RetroMusicMaster の音符と変化曲線（`add_vibrato`、`add_slide` など）で付ける。
 
 ### 場所の書き方
 
@@ -147,7 +147,7 @@ $inputs = foreach( $tone in $tones ) { & "$rsm\rsm.bat" export-tone "$song.rsm.j
 | `tones.bell.operators.2.envelope.decay` | オペレーター2の減衰 |
 | `tones.organ.harmonics.3.level` | 3番目の倍音の強さ |
 
-### 音色を加える、複製する
+### トーンを加える、複製する
 
 配列やオブジェクトは、端末が引用符を取り除くことがあるため、UTF-8 の操作ファイルに書き、`rsm edit 曲名.rsm.json --operations 操作.json` で渡す。`--set` とは同時に使えない。
 
@@ -170,7 +170,7 @@ $inputs = foreach( $tone in $tones ) { & "$rsm\rsm.bat" export-tone "$song.rsm.j
 }
 ```
 
-加えた音色は、確認用の区間がないため `analyze` に現れない。既存の区間に割り当てて確かめる。
+加えたトーンは、確認用の区間がないため `analyze` に現れない。既存の区間に割り当てて確かめる。
 
 ```powershell
 & "$rsm\rsm.bat" edit "$song.rsm.json" --set s1.tone=glass --set s1.pitch=A5
@@ -205,25 +205,25 @@ AI は音を聴けないため、`rsm analyze` の数値で確かめる。
 
 | 値 | 見ること |
 | --- | --- |
-| `pitch_note` | 音高のある音色で、指定した音高と一致するか。オクターブが違うときは `ratio` か倍音の強さを直す |
+| `pitch_note` | 音高のあるトーンで、指定した音高と一致するか。オクターブが違うときは `ratio` か倍音の強さを直す |
 | `level_db` | 持続音が途中で急に下がっていないか。打楽器がすぐに消えているか |
-| `brightness_hz` | 直す前より大きければ明るく、小さければ暗い。音色どうしの優劣には使わない |
+| `brightness_hz` | 直す前より大きければ明るく、小さければ暗い。トーンどうしの優劣には使わない |
 | `clipping` | `false` か |
 
 - `pitch_note` が `null` になるのは、ノイズ、短い音、低く濁った音では正常である。
-- 区間は1秒ごとにあり、長さは0.6秒である。持続音の変化を細かく見るときは `--sections 92` にする（1音色が4行）。
+- 区間は1秒ごとにあり、長さは0.6秒である。持続音の変化を細かく見るときは `--sections 92` にする（1トーンが4行）。
 - 登録後は `rmm import-tone` の `level_db` を比べ、トラックの `volume` で音量を揃える。下げたい量が d dB なら、`volume` を `10^(-d/40)` にする。6 dB なら 0.71、12 dB なら 0.5。
 
 最後に `rsm gui 曲名.rsm.json` か `rmm gui 曲名.rmm.json` で画面を開き、人間に試聴してもらう。
 
 ## 間違えやすい点
 
-- **FM の音量変化は、オペレーターごとの `envelope` に書く。** 音色の直下に `envelope` は書けない。`dx7` だけは `times` と `levels` の4段階で書く。
+- **FM の音量変化は、オペレーターごとの `envelope` に書く。** トーンの直下に `envelope` は書けない。`dx7` だけは `times` と `levels` の4段階で書く。
 - **FM の変調側は、`level` を省くと0になる。** 省いたままでは正弦波になる。
 - **`detune` で厚みを出すときは、片方を弱くする。** 同じ強さで2つ重ねると、打ち消し合って音量が大きくうねる。0.8 と 0.4 程度にする。
 - **`operators` は必要な個数をすべて書く。** 初期値のままのものは `{}` と書く。
-- **区間に書いた値は書き出されない。** 効果音全体、チャンネル、区間の音量や変化曲線も同じである。音色に残す値は `tones` の中に書く。
-- **`volume` を上げて音量を揃えない。** 音色の `volume` は最大の1が初期値である。大きい側の音色をトラックで下げる。
+- **区間に書いた値は書き出されない。** 音色全体、チャンネル、区間の音量や変化曲線も同じである。トーンに残す値は `tones` の中に書く。
+- **`volume` を上げて音量を揃えない。** トーンの `volume` は最大の1が初期値である。大きい側のトーンをトラックで下げる。
 - **打楽器は、音高によって音が変わるものと変わらないものがある。** `kick`、`tom`、`snare` は音高で変わる。`hat_closed`、`hat_open`、`crash` は変わらない。
 - **既存ファイルへの書き出しはエラーになる。** 作り直してよい場合だけ `--force` を付ける。
 - **保存先のフォルダは自動では作られない。**
@@ -246,4 +246,4 @@ AI は音を聴けないため、`rsm analyze` の数値で確かめる。
 | 音源のすべての項目と範囲、接続方法 | `rsm info <音源>`（`psg`、`opl2`、`opl3`、`opn`、`dx7`、`wavetable`、`additive`、`pcm`） |
 | `edit` のすべての操作 | `rsm info operations` |
 | PCM の取り込み | [コマンド仕様](05-Commands.md#pcm-の取り込み) |
-| 書き出す JSON の形式 | [音色 JSON の形式](08-ToneFormat.md) |
+| 書き出す JSON の形式 | [トーン JSON の形式](08-ToneFormat.md) |

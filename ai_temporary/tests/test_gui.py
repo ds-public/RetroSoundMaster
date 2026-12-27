@@ -16,7 +16,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import QEventLoop, QPoint, QPointF, QRect, QSettings, QSize, Qt, QTimer
 from PySide6.QtGui import QAction, QColor, QIcon, QPalette, QScreen
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QInputDialog, QLabel, QMessageBox, QTabBar, QToolBar, QToolButton
+from PySide6.QtWidgets import QApplication, QLabel, QMessageBox, QTabBar, QToolBar, QToolButton
 from retro_synth.algorithms import algorithm_numbers, find_algorithm
 
 from retro_sound_master.effect.document import validate
@@ -32,6 +32,7 @@ from retro_sound_master.gui.main_window import MainWindow
 from retro_sound_master.gui.panels import SegmentPanel
 from retro_sound_master.gui.player import PlaybackError, Player
 from retro_sound_master.gui.preview import Preview, audible_channels, only_segments
+from retro_sound_master.gui.sound_dialog import SoundDialog
 
 ROOT = Path(__file__).resolve().parents[2]
 FILES = sorted([*ROOT.glob("Samples/*.rsm.json"), *ROOT.glob("ai_temporary/tests/references/*.rsm.json")])
@@ -489,7 +490,7 @@ def test_play_all_keeps_the_selection(create, effect_file):
 
 def test_file_status_is_not_a_button(create, effect_file):
     window = create()
-    assert window._file_label.text() == "新しい効果音" and not window._unsaved_mark.isVisible()
+    assert window._file_label.text() == "新しい音色" and not window._unsaved_mark.isVisible()
     window.open(effect_file)
     window.state.set_value("volume", 0.5, "音量")
     assert window._file_label.text() == "音.rsm.json" and window._unsaved_mark.isVisible()
@@ -532,7 +533,7 @@ def test_repeat(create, effect_file):
 
 
 def test_compare_is_disabled_without_anything_to_compare(create, effect_file):
-    """新しく作った効果音や、変えていない効果音では、編集前の音を選べない。"""
+    """新しく作った音色や、変えていない音色では、編集前の音を選べない。"""
     window = create()
     action = window._compare_action
     assert action.text() == "編集前の音" and not action.isEnabled()
@@ -572,15 +573,15 @@ def test_menus(create, effect_file):
     menus = {action.text(): action.menu() for action in window.menuBar().actions()}
     assert list(menus) == ["ファイル", "編集", "再生", "表示", "ヘルプ"]
     names = {name: [item.text() for item in menu.actions()] for name, menu in menus.items()}
-    for label in ("新規", "開く…", "保存", "別名で保存…", "音声を書き出し…", "音色を書き出し…"):
+    for label in ("新規", "開く…", "保存", "別名で保存…", "音声を書き出し…", "トーンを書き出し…"):
         assert label in names["ファイル"]
     for label in ("元に戻す", "やり直し", "区間を追加", "区間を複製", "区間を削除", "すべて選択"):
         assert label in names["編集"]
     outside = [action.text() for bar in window.findChildren(QToolBar) for action in bar.actions()]
-    assert "別名で保存…" not in outside and "音色を書き出し…" not in outside
+    assert "別名で保存…" not in outside and "トーンを書き出し…" not in outside
     for label in ("保存", "元に戻す", "やり直し", "▶ 再生", "区間を追加"):
         assert label in outside
-    assert names["ファイル"].index("音色を書き出し…") < names["ファイル"].index("音声を書き出し…")
+    assert names["ファイル"].index("トーンを書き出し…") < names["ファイル"].index("音声を書き出し…")
     assert window._tone_action.shortcut().toString() == "Ctrl+F"
     assert "全区間を再生" in names["再生"] and "全区間を再生" in outside
     assert not window._play_all_action.icon().isNull()
@@ -884,8 +885,18 @@ def test_duration_and_compare(create, effect_file, monkeypatch):
     window = create()
     window.open(effect_file)
     original = synthesize(window.state.original, 44100)
-    monkeypatch.setattr(QInputDialog, "getText", lambda *_, **__: ("80", True))
-    window._edit_duration()
+
+    def change(length):
+        def fill(dialog):
+            dialog.automatic.setChecked(not length)
+            dialog.length.setText(length)
+            dialog.accept()
+            return dialog.result()
+
+        monkeypatch.setattr(SoundDialog, "exec", fill)
+        window.edit_sound()
+
+    change("80")
     assert window.state.settings["duration"] == 0.08
     window._compare_action.trigger()
     wait(lambda: window._preview)
@@ -893,10 +904,65 @@ def test_duration_and_compare(create, effect_file, monkeypatch):
     wait(lambda: window._player.playing)
     assert np.array_equal(window._player._playback.samples, original.to_pcm16())
     # 編集すると、現在の音に戻る
-    monkeypatch.setattr(QInputDialog, "getText", lambda *_, **__: ("", True))
-    window._edit_duration()
+    change("")
     assert "duration" not in window.state.settings
     assert not window._compare_action.isChecked()
+
+
+def test_sound_settings(create, effect_file, monkeypatch):
+    """名前、メモ、音量、長さを、1 回の操作で変える。"""
+    window = create()
+    window.open(effect_file)
+    before = window.state.settings
+
+    def show(fill):
+        monkeypatch.setattr(SoundDialog, "exec", lambda dialog: (fill(dialog), dialog.accept(), dialog.result())[-1])
+        window.edit_sound()
+
+    show(lambda dialog: None)
+    assert window.state.settings == before and not window._undo_action.isEnabled()
+
+    def fill(dialog):
+        dialog.name.setText(" 拾う音 ")
+        dialog.memo.setPlainText("1 行目\n2 行目")
+        dialog.volume.setValue(0.55)
+        dialog.automatic.setChecked(False)
+        dialog.length.setText("250")
+
+    show(fill)
+    settings = window.state.settings
+    assert [settings[name] for name in ("name", "memo", "volume", "duration")] == ["拾う音", "1 行目\n2 行目", 0.55, 0.25]
+    window._undo_action.trigger()
+    assert window.state.settings == before
+    window._redo_action.trigger()
+
+    # 誤りがあれば、閉じずに理由を示し、何も変えない
+    dialog = SoundDialog(window, window.state)
+    dialog.name.setText("別の名前")
+    dialog.length.setText("x")
+    dialog.accept()
+    assert dialog.result() == 0 and "数値" in dialog.problem.text()
+    assert window.state.settings == settings
+
+    def clear(dialog):
+        dialog.name.clear()
+        dialog.memo.clear()
+        dialog.automatic.setChecked(True)
+
+    show(clear)
+    assert not {"name", "memo", "duration"} & set(window.state.settings)
+
+
+def test_file_menu(create):
+    """RetroMusicMaster に近い並びにする。"""
+    window = create()
+    menu = window.menuBar().actions()[0].menu()
+    assert [action.text() for action in menu.actions()] == [
+        "新規", "開く…", "最近使った音色", "",
+        "保存", "別名で保存…", "すべて保存", "音色を複製", "トーンを書き出し…", "音声を書き出し…", "",
+        "音色の設定…", "",
+        "音色を閉じる", "終了",
+    ]  # fmt: skip
 
 
 def test_play_after_edit(create, effect_file):

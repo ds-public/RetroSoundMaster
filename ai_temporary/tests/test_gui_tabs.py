@@ -1,4 +1,4 @@
-"""複数の効果音を開くタブ、すべて保存、複製。"""
+"""複数の音色を開くタブ、すべて保存、複製。"""
 
 import json
 
@@ -64,17 +64,17 @@ def answers(window, monkeypatch, *values):
 
 
 def test_open_in_tabs(window, files):
-    assert names(window) == ["新しい効果音"] and not window._tab_actions[0].isEnabled()
+    assert names(window) == ["新しい音色"] and not window._tab_actions[0].isEnabled()
     for path in files:
         assert window.open(path)
-    # 新しいままの効果音は、最初に開いたもので置き換える
+    # 新しいままの音色は、最初に開いたもので置き換える
     assert names(window) == ["甲", "乙", "丙"] and window.path == files[2]
     change(window, 0.5)
     assert names(window) == ["甲", "乙", "丙*"]
     window.state.undo()
     assert names(window) == ["甲", "乙", "丙"]
     window.new()
-    assert names(window)[3] == "新しい効果音" and window.path is None
+    assert names(window)[3] == "新しい音色" and window.path is None
     window.new()
     assert len(names(window)) == 4
 
@@ -113,7 +113,7 @@ def test_state_is_kept_for_each_effect(window, files):
     assert window.state.settings["volume"] == 0.5 and window.state.selection == ("s3",)
     assert window.state.shown_tone == "b" and window.state.muted == {"c1"}
     assert window._timeline.view == pytest.approx(view)
-    # 取り消しは、表示中の効果音だけに効く
+    # 取り消しは、表示中の音色だけに効く
     window._undo_action.trigger()
     assert window.state.settings["volume"] == 0.1 and names(window) == ["甲", "乙*"]
     show(window, 1)
@@ -136,7 +136,7 @@ def test_sound_follows_tab(window, files):
     assert window._preview.settings == load_effect(files[1])
     change(window, 0.7)
     show(window, 0)
-    # 編集前の音も、効果音ごとに分ける
+    # 編集前の音も、音色ごとに分ける
     assert not window._compare_action.isEnabled()
     show(window, 1)
     assert window._compare_action.isEnabled() and window.state.original["volume"] == 0.2
@@ -164,7 +164,7 @@ def test_invalid_input_stays(window, files):
     window._volume.setModified(True)
     window._tabs.setCurrentIndex(0)
     assert window.path == files[1] and window._tabs.currentIndex() == 1
-    # 正しい値は、切り替える前の効果音に入る
+    # 正しい値は、切り替える前の音色に入る
     window._volume.setText("0.7")
     window._volume.setModified(True)
     window._tabs.setCurrentIndex(0)
@@ -229,7 +229,7 @@ def test_close(window, files, monkeypatch):
     assert names(window) == ["乙", "丙"] and window.path == files[2]
     change(window, 0.5)
     show(window, 0)
-    # 未保存の効果音は、表示してから尋ねる
+    # 未保存の音色は、表示してから尋ねる
     asked = answers(window, monkeypatch, 2, 1)
     assert not window.close_effect(window._tabs.documents[1])
     assert "丙" in asked[0][1] and window.path == files[2] and names(window) == ["乙", "丙*"]
@@ -237,7 +237,7 @@ def test_close(window, files, monkeypatch):
     assert window.close_effect(window._tabs.documents[1])
     assert names(window) == ["乙"] and window.path == files[1] and volume(files[2]) == 0.3
     assert window.close_effect()
-    assert names(window) == ["新しい効果音"] and window.path is None
+    assert names(window) == ["新しい音色"] and window.path is None
     assert not window._close_action.isEnabled()
 
 
@@ -375,15 +375,15 @@ def test_save_all_continues_after_refusal(window, files, monkeypatch, tmp_path):
     window.open(files[2])
     change(window, 0.6)
     files[1].write_bytes(format_json(two_channels(volume=0.9)))
-    # 新しい効果音の保存先と、外部で変わった効果音の扱いを、どちらも取りやめる
+    # 新しい音色の保存先と、外部で変わった音色の扱いを、どちらも取りやめる
     monkeypatch.setattr(window, "_choose_destination", lambda *_: None)
     asked = answers(window, monkeypatch, 3)
     show(window, 0)
     assert not window.save_all()
     assert len(asked) == 1 and window.path == files[0]
     assert volume(files[1]) == 0.9 and volume(files[2]) == 0.6
-    assert names(window) == ["甲", "新しい効果音*", "乙*", "丙"]
-    assert "新しい効果音、乙" in window._notice.text()
+    assert names(window) == ["甲", "新しい音色*", "乙*", "丙"]
+    assert "新しい音色、乙" in window._notice.text()
     show(window, 1)
     monkeypatch.setattr(window, "_choose_destination", lambda *_: tmp_path / "丁.rsm.json")
     assert window.save() and names(window)[1] == "丁" and volume(tmp_path / "丁.rsm.json") == 0.4
@@ -436,7 +436,7 @@ def test_duplicate_new_effect(window):
     window.add_segment()
     assert window._duplicate_action.isEnabled()
     window.duplicate_effect()
-    assert names(window) == ["新しい効果音*", "新しい効果音(1)*"]
+    assert names(window) == ["新しい音色*", "新しい音色(1)*"]
 
 
 # AI との同時編集

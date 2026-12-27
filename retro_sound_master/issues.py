@@ -25,7 +25,7 @@ class IssueError(Exception):
 
 
 class SettingsError(IssueError):
-    """効果音の設定の誤り。"""
+    """音色の設定の誤り。"""
 
 
 class LibraryError(IssueError):

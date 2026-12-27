@@ -542,7 +542,7 @@ class CurveView(QWidget):
     # 表示
 
     def _forget(self) -> None:
-        """別の効果音に同じ ID の区間があっても、点の選択を引き継がない。"""
+        """別の音色に同じ ID の区間があっても、点の選択を引き継がない。"""
         self._shown = None
 
     def _refresh(self) -> None:
@@ -592,7 +592,7 @@ class CurveView(QWidget):
         else:
             note = f"一定の値 {note}"
             if name not in (self._state.written_segment or {}):
-                note += "（音色の設定）" if name in text.OVERRIDE_NAMES else "（初期値）"
+                note += "（トーンの設定）" if name in text.OVERRIDE_NAMES else "（初期値）"
         self._note.setText(note)
         self._repeat.refresh()
         self._show_point()

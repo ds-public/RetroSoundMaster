@@ -1,4 +1,4 @@
-"""発音区間、音色、変化曲線のコピーと貼り付け。"""
+"""発音区間、トーン、変化曲線のコピーと貼り付け。"""
 
 import numpy as np
 import pytest
@@ -95,7 +95,7 @@ def test_clicked_place():
     assert places(pasted(target, clip, (0, 0))) == [[0], [0.1], [2]]
 
 
-# 音色
+# トーン
 
 
 def test_tone_is_matched_by_sound():
@@ -112,7 +112,7 @@ def test_missing_tones_are_added():
     source = effect([segment(0), segment(0.1, "b")], tones=tones)
     target = effect([segment(0.5), segment(0.7, "a_2")], tones={"a": {"source": "psg"}, "a_2": {"source": "opl2"}})
     result = pasted(target, clip_segments(source, ["s1", "s2"]))
-    # 同じ ID の別の音色は変えず、番号を付けて加える。使っていない音色は運ばない
+    # 同じ ID の別のトーンは変えず、番号を付けて加える。使っていないトーンは運ばない
     assert list(result["tones"]) == ["a", "a_2", "a_3", "b"]
     assert result["tones"]["a_3"] == source["tones"]["a"]
     assert result["tones"]["a"] == target["tones"]["a"]
@@ -169,7 +169,7 @@ def test_segments_between_tabs(opened, files):
     assert state.segment["tone"] == "b" and len(state.selection) == 2
     assert state.written_segment["start"] == 0.1
     assert names(opened) == ["甲*", "乙*"]
-    # 音色も含めて、1 回で取り消せる。保存するまでファイルは変わらない
+    # トーンも含めて、1 回で取り消せる。保存するまでファイルは変わらない
     opened._undo_action.trigger()
     assert list(state.settings["tones"]) == ["a"] and names(opened) == ["甲*", "乙"]
     assert [path.read_bytes() for path in files] == before
@@ -238,13 +238,13 @@ def test_tone_between_tabs(opened):
     state = opened.state
     state.show_tone("b")
     opened._clip_tone_action.trigger()
-    # 同じ音の音色があれば加えない
+    # 同じ音のトーンがあれば加えない
     opened._paste_tone_action.trigger()
     assert "加えていません" in opened._notice.text() and not state.modified
     show(opened, 1)
     opened._paste_tone_action.trigger()
     assert state.settings["tones"]["b"] == {"source": "opn"} and state.shown_tone == "b"
-    # 区間が使う音色は変えない
+    # 区間が使うトーンは変えない
     assert state.usage("b") == 0 and names(opened) == ["甲", "乙*"]
 
 
@@ -284,7 +284,7 @@ def test_curve_needs_the_same_item(opened):
     state.set_value("s1.duty", {"points": [[0, 50], [0.1, 10]]}, "幅")
     state.copy_curve("duty")
     assert opened._paste_curve_action.isEnabled()
-    # FM の音色には、矩形波の幅がない
+    # FM のトーンには、矩形波の幅がない
     state.select("s3")
     assert not opened._paste_curve_action.isEnabled()
     before = state.settings

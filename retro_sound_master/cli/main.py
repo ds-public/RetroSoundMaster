@@ -104,10 +104,10 @@ def _create_parser() -> _Parser:
     analyze.add_argument("--interval", metavar="<秒>", type=float, help="区分の間隔。全体を等分するため、少しずれる")
 
     sample = add("import-sample", commands.import_sample, "PCM の素材を WAV から取り込む")
-    sample.add_argument("--tone", metavar="<音色名>", required=True, help="なければ新しく作る")
+    sample.add_argument("--tone", metavar="<トーン名>", required=True, help="なければ新しく作る")
     sample.add_argument("--input", metavar="<WAV>", required=True)
     sample.add_argument(
-        "--replace-source", action="store_true", help="PCM 以外の音色を PCM に切り替える"
+        "--replace-source", action="store_true", help="PCM 以外のトーンを PCM に切り替える"
     )
     sample.add_argument("--from", metavar="<秒>", type=float, dest="start", help="使う範囲の開始")
     sample.add_argument("--to", metavar="<秒>", type=float, dest="end", help="使う範囲の終了")
@@ -124,9 +124,9 @@ def _create_parser() -> _Parser:
     )
     _add_writing(render)
 
-    description = "音楽制作ツール RetroMusicMaster 向けに、音色の JSON を書き出す"
+    description = "音楽制作ツール RetroMusicMaster 向けに、トーンの JSON を書き出す"
     tone = add("export-tone", commands.export_tone, description)
-    tone.add_argument("--tone", metavar="<音色名>", required=True)
+    tone.add_argument("--tone", metavar="<トーン名>", required=True)
     tone.add_argument("--output", metavar="<JSON>", required=True, help="名前.rtone.json")
     _add_writing(tone)
 

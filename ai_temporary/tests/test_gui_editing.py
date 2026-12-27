@@ -120,7 +120,7 @@ def test_every_tone_field_is_editable(window, source):
         record(editor.objectName())
     for index in range(len(panel.findChildren(Selector))):
         selector = panel.findChildren(Selector)[index]
-        if selector.objectName() in ("音色", "音源") or selector.count() < 2:
+        if selector.objectName() in ("トーン", "音源") or selector.count() < 2:
             continue
         selector._choose((selector.currentIndex() + 1) % selector.count())
         record(selector.objectName())
@@ -197,15 +197,16 @@ def test_lost_curve_is_reported(window):
 def test_names_are_separate_from_identifiers(window, monkeypatch):
     panel = show(window, effect("psg"))
     state = window.state
-    answers = iter(["主旋律", "取得音", ""])
+    answers = iter(["主旋律", ""])
     monkeypatch.setattr(QInputDialog, "getText", lambda *_, **__: (next(answers), True))
     panel._edit_name("tones.a.name", "")
     assert state.settings["tones"]["a"]["name"] == "主旋律"
     assert ("a", "主旋律（a）") in panel._tone_options()
     # 名前を変えても、区間の割り当ては変わらない
     assert any(segment["tone"] == "a" for segment in state.ordered())
-    window._edit_name()
-    assert state.settings["name"] == "取得音"
+    # 音色全体の名前は、トーンの名前と混ざらない
+    state.set_name("name", "取得音", "名前")
+    assert state.settings["name"] == "取得音" and state.settings["tones"]["a"]["name"] == "主旋律"
     # 空にすると、項目を消して ID で示す
     panel._edit_name("tones.a.name", "主旋律")
     assert "name" not in state.settings["tones"]["a"]

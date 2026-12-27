@@ -9,7 +9,7 @@ _HUES = ((210, 150), (28, 190), (150, 120), (330, 130), (265, 120), (50, 180), (
 
 
 def tone_color(index: int) -> QColor:
-    """音色ごとの色を返す。"""
+    """トーンごとの色を返す。"""
     hue, saturation = _HUES[index % len(_HUES)]
     return QColor.fromHsl(hue, saturation, 130)
 

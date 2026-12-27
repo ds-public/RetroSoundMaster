@@ -1,4 +1,4 @@
-"""音色 JSON の定義を、正しい例と誤った例で確かめる。"""
+"""トーン JSON の定義を、正しい例と誤った例で確かめる。"""
 
 import json
 import re
@@ -27,7 +27,7 @@ def document(source, pitch_mode="pitched", **settings):
         {
             "format": "retro_tone",
             "version": 1,
-            "name": "音色1",
+            "name": "トーン1",
             "reference": {"note": "A4", "frequency": 440},
             "pitch_mode": pitch_mode,
             "tone": {

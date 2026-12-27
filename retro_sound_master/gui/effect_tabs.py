@@ -1,4 +1,4 @@
-"""開いている効果音のタブ。表示中の 1 つは State が持ち、ほかの内容はここに残す。"""
+"""開いている音色のタブ。表示中の 1 つは State が持ち、ほかの内容はここに残す。"""
 
 import os
 import re
@@ -17,14 +17,14 @@ from retro_sound_master.gui.state import Shown, State
 from retro_sound_master.gui.tips import CLOSE_TAB, describe
 
 MAXIMUM_EFFECTS = 16
-NEW_TITLE = "新しい効果音"
+NEW_TITLE = "新しい音色"
 # タブに示す名前の幅の上限（ピクセル）。長い名前は途中を省く
 _NAME_WIDTH = 180
 
 
 @dataclass(eq=False)
 class Document:
-    """開いている 1 つの効果音。"""
+    """開いている 1 つの音色。"""
 
     disk: DiskFile | None = None
     # まだ保存していない間の名前と、保存先の候補
@@ -56,18 +56,18 @@ class Document:
         return self.path or self.suggested
 
     def reset(self) -> None:
-        """まだ保存していない、新しい効果音に戻す。内容は変えない。"""
+        """まだ保存していない、新しい音色に戻す。内容は変えない。"""
         fresh = Document()
         self.disk, self.title, self.suggested = None, fresh.title, fresh.suggested
         self.view = self.notice = None
 
 
 class EffectTabs(QTabBar):
-    """効果音の並びとタブの表示。切り替えと保存は、主画面が行う。"""
+    """音色の並びとタブの表示。切り替えと保存は、主画面が行う。"""
 
     chosen = Signal(object)
     close_requested = Signal(object)
-    # 右クリックした効果音と、画面全体での位置
+    # 右クリックした音色と、画面全体での位置
     menu_requested = Signal(object, QPoint)
 
     def __init__(self, state: State) -> None:
@@ -99,7 +99,7 @@ class EffectTabs(QTabBar):
     # 参照
 
     def content(self, document: Document) -> State | Shown:
-        """効果音の今の内容を返す。"""
+        """音色の今の内容を返す。"""
         return self._state if document is self.current else document.shown
 
     @property
@@ -108,7 +108,7 @@ class EffectTabs(QTabBar):
 
     @property
     def untouched(self) -> bool:
-        """表示中の効果音が、起動した直後と同じ内容か。"""
+        """表示中の音色が、起動した直後と同じ内容か。"""
         return self.current.disk is None and self._state.settings == new_settings()
 
     @property
@@ -120,12 +120,12 @@ class EffectTabs(QTabBar):
         return next((item for item in self.documents if item.path and _key(item.path) == key), None)
 
     def neighbor(self, step: int) -> Document:
-        """step だけ右の効果音を返す。端の次は、反対の端とする。"""
+        """step だけ右の音色を返す。端の次は、反対の端とする。"""
         index = self.documents.index(self.current) + step
         return self.documents[index % len(self.documents)]
 
     def copy(self) -> Document:
-        """表示中の効果音の、まだ保存していない複製を作る。"""
+        """表示中の音色の、まだ保存していない複製を作る。"""
         source = self.current
         # 複製をさらに複製しても、(1)(1) とせずに番号を進める
         base = re.sub(r"\([0-9]+\)$", "", source.stem) or source.stem
@@ -175,7 +175,7 @@ class EffectTabs(QTabBar):
             text += "*" if self.content(item).modified else ""
             if self.tabText(index) != text:
                 self.setTabText(index, text)
-            place = item.path or "まだ保存していない効果音"
+            place = item.path or "まだ保存していない音色"
             self.setTabToolTip(index, f"{item.stem}\n{place}")
         self.blockSignals(False)
 

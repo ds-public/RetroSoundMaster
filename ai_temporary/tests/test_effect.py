@@ -1,4 +1,4 @@
-"""設定の検証と、効果音の合成を確かめる。"""
+"""設定の検証と、音色の合成を確かめる。"""
 
 import json
 import re
@@ -105,7 +105,7 @@ PLACE = "channels.1.segments.1"
 INVALID = {
     "必須項目の不足": ([*SEGMENT, "pitch"], ..., "missing_field", f"{PLACE}.pitch"),
     "未知の項目": (["memmo"], "", "unknown_field", "memmo"),
-    "音色の未知の項目": (["tones", "a", "envelope"], {"atack": 1}, "unknown_field",
+    "トーンの未知の項目": (["tones", "a", "envelope"], {"atack": 1}, "unknown_field",
                   "tones.a.envelope.atack"),
     "真偽値": (["volume"], True, "invalid_type", "volume"),
     "文字列の数値": (["volume"], "1", "invalid_type", "volume"),
@@ -120,7 +120,7 @@ INVALID = {
     "配列の音源": (["tones", "a", "source"], [], "invalid_type", "tones.a.source"),
     "長さが0": ([*SEGMENT, "length"], 0, "out_of_range", f"{PLACE}.length"),
     "低すぎる音程": ([*SEGMENT, "pitch"], "C0", "out_of_range", f"{PLACE}.pitch"),
-    "存在しない音色": ([*SEGMENT, "tone"], "b", "unknown_reference", f"{PLACE}.tone"),
+    "存在しないトーン": ([*SEGMENT, "tone"], "b", "unknown_reference", f"{PLACE}.tone"),
     "使えない識別子": ([*SEGMENT, "id"], "volume", "out_of_range", f"{PLACE}.id"),
     "識別子の重複": (["channels", 0, "id"], "x", "duplicate_id", "x.segments.1.id"),
     "点の順番": ([*SEGMENT, "volume"], {"points": [[0, 1], [0, 0]]}, "out_of_range",
@@ -133,7 +133,7 @@ INVALID = {
              f"{PLACE}.volume.points.1"),
     "新しい版": (["version"], 3, "unsupported_version", "version"),
     "多すぎるチャンネル": (["channels"], [{"segments": []}] * 9, "out_of_range", "channels"),
-    "音色 ID": (["tones", "b.c"], {"source": "psg"}, "out_of_range", "tones"),
+    "トーン ID": (["tones", "b.c"], {"source": "psg"}, "out_of_range", "tones"),
     "空の名前": (["name"], " ", "out_of_range", "name"),
     "名前の改行": (["tones", "a", "name"], "a\nb", "out_of_range", "tones.a.name"),
     "数値の名前": (["tones", "a", "name"], 1, "invalid_type", "tones.a.name"),

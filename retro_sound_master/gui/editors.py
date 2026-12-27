@@ -139,7 +139,7 @@ class ValueEditor(QLineEdit):
             event.ignore()
             return False
         if event.type() == QEvent.Type.ShortcutOverride and not self.isModified():
-            # 入力していないときの Ctrl+Z などは、効果音の「元に戻す」として扱う
+            # 入力していないときの Ctrl+Z などは、音色の「元に戻す」として扱う
             if event.matches(QKeySequence.StandardKey.Undo) or event.matches(
                 QKeySequence.StandardKey.Redo
             ):

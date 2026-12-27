@@ -1,4 +1,4 @@
-"""RetroMusicMaster 向けの音色 JSON の作成。形式は documents/08-ToneFormat.md に示す。"""
+"""RetroMusicMaster 向けのトーン JSON の作成。形式は documents/08-ToneFormat.md に示す。"""
 
 from collections.abc import Mapping
 from typing import Any
@@ -13,10 +13,10 @@ VERSION = 2
 
 
 def export_tone(settings: Settings, name: str) -> tuple[dict[str, Any], list[Issue]]:
-    """検証済みの設定から、1つの音色の内容と警告を返す。設定は変更しない。"""
+    """検証済みの設定から、1つのトーンの内容と警告を返す。設定は変更しない。"""
     tones = settings["tones"]
     if name not in tones:
-        message = f"音色「{name}」がありません。"
+        message = f"トーン「{name}」がありません。"
         details = {"value": name, "allowed": list(tones)}
         raise SettingsError([Issue("unknown_reference", message, details)])
     tone = resolve_tone(tones[name])
@@ -42,14 +42,14 @@ def export_tone(settings: Settings, name: str) -> tuple[dict[str, Any], list[Iss
     replaced = _overrides(settings, name, tone["source"])
     if replaced:
         message = (
-            "発音区間で置き換えた値は、音色の書き出しには含まれません: " + "、".join(replaced)
+            "発音区間で置き換えた値は、トーンの書き出しには含まれません: " + "、".join(replaced)
         )
         warnings.append(Issue("segment_override_excluded", message, {"segments": replaced}))
     return document, warnings
 
 
 def _pitch_mode(written: Mapping[str, Any], tone: Mapping[str, Any]) -> str:
-    """音高の有無を返す。written は編集ファイルの音色、tone は値を補った音色とする。"""
+    """音高の有無を返す。written は編集ファイルのトーン、tone は値を補ったトーンとする。"""
     source = tone["source"]
     if source == "pcm":
         return "unknown" if written.get("root_pitch") is None else "pitched"

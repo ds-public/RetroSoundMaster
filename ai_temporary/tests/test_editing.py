@@ -91,7 +91,7 @@ def test_only_specified_value_changes():
 def test_set_and_unset(path, before, after):
     edited = apply_values(SETTINGS, [(path, after)])
     changes = compare(SETTINGS, edited)
-    # 余韻を変えると、効果音の長さも変わる
+    # 余韻を変えると、音色の長さも変わる
     changed = [item for item in changes["changed"] if item["path"] in (path, "memo", "volume")]
     assert changed == [{"path": path, "before": before, "after": after}]
     assert changes["added"] == changes["removed"] == []
@@ -199,7 +199,7 @@ def test_remove_channel():
     assert changes["removed"] == ["c1", "s1", "s2"]
 
 
-# 音色
+# トーン
 
 
 def test_copy_tone():

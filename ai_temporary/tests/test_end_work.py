@@ -75,7 +75,7 @@ def test_claude_hooks(folder, monkeypatch, tmp_path, event):
     """別のフォルダで作業していても戻す。"""
     monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(ROOT))
     command, timeout = CLAUDE[event]
-    work.begin("音色を作成中")
+    work.begin("トーンを作成中")
     result = subprocess.run(
         [git_bash(), "-c", command], cwd=tmp_path, input=b"{}", capture_output=True, timeout=timeout
     )
@@ -106,7 +106,7 @@ def test_music_failure_does_not_stop_the_sound(script, folder, monkeypatch):
     monkeypatch.setattr(
         script, "start_music", lambda: subprocess.Popen(command, stdout=subprocess.PIPE)
     )
-    work.begin("音色を作成中")
+    work.begin("トーンを作成中")
     assert script.main(["claude", "Stop"]) == 1
     assert work.read().state is State.IDLE
     assert "RetroSoundMaster OK" in log(folder)[0]
