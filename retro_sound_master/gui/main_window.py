@@ -373,7 +373,7 @@ class MainWindow(QMainWindow):
             menu,
             "全区間を再生",
             self.play_all,
-            "Shift+Space",
+            "Ctrl+Space",
             "区間の選択を変えずに、全体を最初から再生します",
         )
         self._play_all_action.setIcon(play_all_icon())
