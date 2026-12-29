@@ -18,7 +18,7 @@ dependencies = ["retro-synth"]
 include = ["retro_sound_master", "retro_sound_master.*"]
 
 [tool.setuptools.package-data]
-"retro_sound_master.gui" = ["retro_sound_master.png"]
+"retro_sound_master.gui" = ["retro_sound_master.png", "retro_sound_master.ico"]
 
 [tool.pytest.ini_options]
 testpaths = ["ai_temporary/tests"]
